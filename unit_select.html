@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ユニット一覧</title>
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#020617;
+  color:#fff;
+}
+
+.page{
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.72)),
+    url("assets/ui/background_2.jpg");
+  background-size:cover;
+  background-position:center;
+}
+
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 8%,rgba(125,211,252,.12),transparent 28%),
+    linear-gradient(180deg,rgba(2,6,23,.3),rgba(2,6,23,.92));
+  pointer-events:none;
+}
+
+.content{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  padding:10px 14px 24px;
+}
+
+.header{
+  height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.backBtn{
+  border:none;
+  color:#e0faff;
+  font-weight:bold;
+  font-size:14px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  border:1px solid rgba(125,211,252,.65);
+  box-shadow:0 0 10px rgba(34,223,255,.2), inset 0 0 8px rgba(255,255,255,.08);
+}
+
+.title{
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:#fff;
+  text-shadow:2px 2px 0 #000, 0 0 10px rgba(34,223,255,.28);
+}
+
+.helpBadge{
+  border:none;
+  cursor:pointer;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(180deg,rgba(51,65,85,.84),rgba(15,23,42,.92));
+  color:#e0faff;
+  font-weight:900;
+}
+
+.subBox{
+  margin-bottom:12px;
+  padding:9px 12px;
+  border:1px solid rgba(125,211,252,.38);
+  background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(2,6,23,.92));
+  color:#cbd5e1;
+  font-size:12px;
+  line-height:1.55;
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+}
+
+.unitGrid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:10px;
+}
+
+.unitCard{
+  position:relative;
+  border:none;
+  padding:8px 6px 9px;
+  color:#fff;
+  text-align:center;
+  cursor:pointer;
+  border-radius:14px;
+  background:
+    radial-gradient(circle at 50% 18%,rgba(125,211,252,.08),transparent 45%),
+    linear-gradient(180deg,rgba(59,44,20,.86),rgba(34,24,10,.92));
+  box-shadow:0 8px 14px rgba(0,0,0,.35), inset 0 0 10px rgba(255,255,255,.04);
+  min-height:132px;
+}
+
+.unitCard.selected{
+  box-shadow:
+    0 0 0 2px rgba(34,223,255,.55),
+    0 0 16px rgba(34,223,255,.24),
+    inset 0 0 10px rgba(255,255,255,.05);
+}
+
+.attrPill{
+  position:absolute;
+  left:6px;
+  top:6px;
+  min-width:34px;
+  text-align:center;
+  font-size:10px;
+  font-weight:900;
+  padding:3px 6px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);
+  color:#fff;
+  text-shadow:1px 1px 0 #000,0 0 5px rgba(0,0,0,.7);
+  z-index:3;
+}
+
+.attr-fire{background:linear-gradient(180deg,#fb923c,#7f1d1d)}
+.attr-tree{background:linear-gradient(180deg,#86efac,#14532d)}
+.attr-thunder{background:linear-gradient(180deg,#fde047,#854d0e)}
+.attr-water{background:linear-gradient(180deg,#7dd3fc,#1e3a8a)}
+.attr-light{background:linear-gradient(180deg,#ffffff,#facc15);color:#111827;text-shadow:none}
+.attr-dark{background:linear-gradient(180deg,#64748b,#020617)}
+
+.unitPortraitWrap{
+  width:68px;
+  height:68px;
+  margin:20px auto 7px;
+  border-radius:16px;
+  padding:3px;
+  background:linear-gradient(180deg,#d8dee7,#7a828e 55%,#39414b);
+  box-shadow:0 0 10px rgba(255,255,255,.08);
+}
+
+.unitPortrait{
+  width:100%;
+  height:100%;
+  border-radius:13px;
+  overflow:hidden;
+  background:#020617;
+}
+
+.unitPortrait img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  transform:scale(1.08);
+}
+
+.unitName{
+  font-size:13px;
+  font-weight:900;
+  line-height:1.25;
+  color:#fff;
+  text-align:center;
+  text-shadow:1px 1px 0 #000,0 0 6px rgba(255,255,255,.1);
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.pressHint{
+  margin-top:14px;
+  font-size:12px;
+  color:#cbd5e1;
+  line-height:1.7;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="content">
+    <div class="header">
+      <button class="backBtn" id="backBtn">戻る</button>
+      <div class="title">ユニット一覧</div>
+      <button class="helpBadge" type="button" onclick="goHelpFromUnitSelect()">?</button>
+    </div>
+
+    <div class="subBox" id="subBox"></div>
+
+    <div class="unitGrid" id="unitGrid"></div>
+
+    <div class="pressHint">
+      タップ：編成する<br>
+      長押し：キャラ詳細を見る
+    </div>
+  </div>
+</div>
+
+<script src="js/game_sounds.js">
+function goHelpFromUnitSelect(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="help.html"; },120);
+}
+</script>
+<script src="js/characters.js">
+function goHelpFromUnitSelect(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="help.html"; },120);
+}
+</script>
+<script src="js/party_state.js">
+function goHelpFromUnitSelect(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="help.html"; },120);
+}
+</script>
+<script>
+
+function playMenuSE(key="menu_select"){
+  if(window.BFK_SOUNDS){
+    BFK_SOUNDS.play(key);
+  }
+}
+
+function goWithSE(url,key="menu_select"){
+  playMenuSE(key);
+  setTimeout(()=>{ location.href=url; },110);
+}
+
+function setupHeaderMenu(){
+  const playerBtn=document.getElementById("playerBtn");
+  const navMenu=document.getElementById("navMenu");
+  if(!playerBtn||!navMenu)return;
+
+  playerBtn.addEventListener("click",e=>{
+    e.stopPropagation();
+    const willOpen=!navMenu.classList.contains("show");
+    playMenuSE(willOpen?"menu_open":"menu_close");
+    navMenu.classList.toggle("show");
+  });
+
+  document.addEventListener("click",e=>{
+    if(!navMenu.contains(e.target)&&e.target!==playerBtn){
+      if(navMenu.classList.contains("show"))playMenuSE("menu_close");
+      navMenu.classList.remove("show");
+    }
+  });
+}
+
+
+const params = new URLSearchParams(location.search);
+const slotIndex = Number(params.get("slot") || 0);
+
+const unitGrid = document.getElementById("unitGrid");
+const subBox = document.getElementById("subBox");
+const backBtn = document.getElementById("backBtn");
+
+backBtn.addEventListener("click", () => {
+  goWithSE("party.html","menu_cancel");
+});
+
+function shortAttributeName(attributeName){
+  return attributeName.replace("属性","");
+}
+
+function renderUnits() {
+  const party = loadParty();
+  const currentId = party[slotIndex] || "";
+  const selectable = getSelectableCharactersForSlot(slotIndex);
+
+  subBox.innerHTML = `編成枠 <strong>${slotIndex + 1}</strong> に入れるユニットを選択してください。<br>未解放キャラは表示されません。`;
+
+  unitGrid.innerHTML = "";
+
+  selectable.forEach(character => {
+    const isSelected = character.id === currentId;
+
+    const card = document.createElement("button");
+    card.className = "unitCard" + (isSelected ? " selected" : "");
+    card.type = "button";
+
+    card.innerHTML = `
+      <div class="attrPill attr-${character.attribute}">${shortAttributeName(character.attributeName)}</div>
+      <div class="unitPortraitWrap">
+        <div class="unitPortrait">
+          <img src="${getCharacterImage(character)}" alt="${character.name}">
+        </div>
+      </div>
+      <div class="unitName">${character.name}</div>
+    `;
+
+    let pressTimer = null;
+    let longPressed = false;
+
+    card.addEventListener("pointerdown", () => {
+      longPressed = false;
+      pressTimer = setTimeout(() => {
+        longPressed = true;
+        goWithSE(`character_detail.html?id=${character.id}&back=unit_select&slot=${slotIndex}`);
+      }, 450);
+    });
+
+    const clearPress = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    card.addEventListener("pointerup", clearPress);
+    card.addEventListener("pointerleave", clearPress);
+    card.addEventListener("pointercancel", clearPress);
+
+    card.addEventListener("click", () => {
+      if (longPressed) return;
+      setPartyMember(slotIndex, character.id);
+      goWithSE("party.html","menu_cancel");
+    });
+
+    unitGrid.appendChild(card);
+  });
+}
+
+renderUnits();
+
+function goHelpFromUnitSelect(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="help.html"; },120);
+}
+</script>
+</body>
+</html>

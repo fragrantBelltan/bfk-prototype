@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャラクター一覧</title>
+<style>
+*{box-sizing:border-box}
+html{width:100%;min-height:100%;background:#020617}
+body{
+  margin:0;
+  min-height:100vh;
+  background:#020617;
+  color:#fff;
+  font-family:sans-serif;
+  user-select:none;
+  -webkit-user-select:none;
+  overflow:auto;
+}
+img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.page{
+  width:430px;
+  min-height:932px;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.86)),
+    url("assets/ui/background_2.jpg");
+  background-size:cover;
+  background-position:center;
+}
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 12%,rgba(125,211,252,.13),transparent 34%),
+    linear-gradient(180deg,rgba(2,6,23,.05),rgba(2,6,23,.88));
+  pointer-events:none;
+}
+.content{position:relative;z-index:2;min-height:932px;padding:0 14px 24px}
+.commonHeader{
+  height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:relative;
+  margin:0 -14px;
+  padding:6px 10px 6px 6px;
+  background:linear-gradient(180deg,rgba(2,8,20,.96),rgba(3,15,30,.90));
+  border-bottom:1px solid rgba(125,211,252,.22);
+  box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.04);
+}
+.logoMiniBtn,.filterBtn{border:none;cursor:pointer;color:#e0faff;font-weight:900}
+.logoMiniBtn{width:118px;height:48px;background:none;padding:0;display:flex;align-items:center;justify-content:flex-start}
+.logoMini{width:118px;height:48px;object-fit:contain;object-position:left center;filter:none}
+.playerBtn{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  padding:3px;
+  border:1px solid rgba(125,211,252,.76);
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.28),transparent 28%),
+    linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 12px rgba(34,223,255,.28),inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+  position:relative;
+}
+.playerBtn::after{
+  content:"";
+  position:absolute;
+  right:1px;
+  bottom:1px;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#22c55e;
+  border:2px solid #06111f;
+  box-shadow:0 0 6px rgba(34,197,94,.8);
+}
+.playerIcon{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.2);
+}
+.navMenu{
+  position:absolute;
+  top:58px;
+  right:10px;
+  width:210px;
+  z-index:80;
+  display:none;
+  padding:10px;
+  border:1px solid rgba(125,211,252,.46);
+  background:
+    radial-gradient(circle at 50% 0%,rgba(125,211,252,.16),transparent 42%),
+    linear-gradient(180deg,rgba(15,23,42,.98),rgba(2,6,23,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 0 12px rgba(255,255,255,.04);
+  clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);
+}
+.navMenu.show{display:block}
+.navHeader{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 6px 9px;
+  margin-bottom:6px;
+  border-bottom:1px solid rgba(125,211,252,.22);
+}
+.navHeaderIcon{width:34px;height:34px;border-radius:50%;border:1px solid rgba(125,211,252,.55);object-fit:cover}
+.navHeaderText{min-width:0}
+.navPlayerName{font-size:13px;font-weight:900;color:#f0fdff;text-shadow:1px 1px 0 #000}
+.navPlayerSub{font-size:10px;color:#93c5fd;margin-top:2px}
+.navItem{
+  width:100%;
+  height:36px;
+  margin:5px 0;
+  border:none;
+  color:#e0faff;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.8px;
+  text-align:left;
+  padding:0 12px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,0) 28%),
+    linear-gradient(180deg,#12385f,#071a31);
+  border:1px solid rgba(125,211,252,.38);
+  box-shadow:inset 0 0 8px rgba(255,255,255,.05);
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);
+  cursor:pointer;
+  text-shadow:1px 1px 0 #000;
+}
+.navItem.disabled{opacity:.52;filter:grayscale(.25)}
+.titleArea{margin-top:20px;text-align:center}
+.title{
+  font-size:28px;
+  font-weight:1000;
+  letter-spacing:2px;
+  color:#f8fafc;
+  text-shadow:2px 2px 0 #000,0 0 12px rgba(34,223,255,.36);
+}
+.subTitle{margin-top:6px;font-size:12px;color:#bae6fd;line-height:1.55}
+.filterRow{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+}
+.filterBtn{
+  height:34px;
+  font-size:12px;
+  letter-spacing:.5px;
+  background:linear-gradient(180deg,rgba(15,23,42,.94),rgba(2,6,23,.96));
+  border:1px solid rgba(125,211,252,.32);
+  clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);
+  box-shadow:inset 0 0 8px rgba(255,255,255,.04);
+  filter:brightness(.74);
+}
+.filterBtn.active{filter:brightness(1.15);border-color:rgba(125,211,252,.92);box-shadow:0 0 10px rgba(34,223,255,.36),inset 0 0 8px rgba(255,255,255,.08)}
+.countText{margin:12px 2px 8px;text-align:right;font-size:11px;color:#93c5fd;font-weight:bold}
+.charGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:12px}
+.charCard{
+  position:relative;
+  min-height:154px;
+  border:none;
+  padding:8px 6px 9px;
+  color:#fff;
+  text-align:center;
+  cursor:pointer;
+  border-radius:14px;
+  background:
+    radial-gradient(circle at 50% 18%,rgba(125,211,252,.1),transparent 45%),
+    linear-gradient(180deg,rgba(59,44,20,.9),rgba(34,24,10,.96));
+  box-shadow:0 8px 14px rgba(0,0,0,.35),inset 0 0 10px rgba(255,255,255,.04);
+  overflow:hidden;
+}
+.charCard.locked{filter:saturate(.45) brightness(.72)}
+.charCard:active{transform:scale(.97);filter:brightness(1.12)}
+.attrPill{
+  position:absolute;
+  left:6px;
+  top:6px;
+  min-width:34px;
+  z-index:4;
+  text-align:center;
+  font-size:10px;
+  font-weight:1000;
+  padding:3px 6px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.25);
+  color:#fff;
+  text-shadow:1px 1px 0 #000,0 0 5px rgba(0,0,0,.7);
+}
+.attr-fire{background:linear-gradient(180deg,#fb923c,#7f1d1d)}
+.attr-tree{background:linear-gradient(180deg,#86efac,#14532d)}
+.attr-thunder{background:linear-gradient(180deg,#fde047,#854d0e)}
+.attr-water{background:linear-gradient(180deg,#7dd3fc,#1e3a8a)}
+.attr-light{background:linear-gradient(180deg,#ffffff,#facc15);color:#111827;text-shadow:none}
+.attr-dark{background:linear-gradient(180deg,#64748b,#020617)}
+.lockBadge{
+  position:absolute;
+  right:6px;
+  top:6px;
+  z-index:5;
+  min-width:38px;
+  height:18px;
+  padding:0 6px;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  font-weight:1000;
+  letter-spacing:.8px;
+  color:#fecaca;
+  background:linear-gradient(180deg,#58111c,#1f0710);
+  border:1px solid rgba(248,113,113,.62);
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  text-shadow:0 0 6px rgba(248,113,113,.8);
+}
+.charCard.locked .lockBadge{display:flex}
+.portraitWrap{
+  width:74px;
+  height:74px;
+  margin:24px auto 8px;
+  border-radius:16px;
+  padding:4px;
+  background:linear-gradient(180deg,#d8dee7,#7a828e 55%,#39414b);
+  box-shadow:0 0 10px rgba(255,255,255,.1),0 0 12px rgba(34,223,255,.16);
+}
+.portrait{width:100%;height:100%;border-radius:13px;overflow:hidden;background:#020617}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.08)}
+.charName{
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  font-weight:1000;
+  line-height:1.22;
+  color:#fff;
+  text-shadow:1px 1px 0 #000,0 0 6px rgba(255,255,255,.12);
+}
+.emptyBox{
+  margin-top:30px;
+  padding:20px 14px;
+  text-align:center;
+  color:#cbd5e1;
+  font-size:13px;
+  line-height:1.7;
+  border:1px solid rgba(125,211,252,.35);
+  background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(2,6,23,.96));
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+}
+.footerNote{
+  margin-top:8px;
+  padding:10px 12px;
+  color:#cbd5e1;
+  font-size:11px;
+  line-height:1.65;
+  border:1px solid rgba(125,211,252,.28);
+  background:linear-gradient(180deg,rgba(15,23,42,.78),rgba(2,6,23,.88));
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+}
+
+.pageBackBtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  margin:10px 0 8px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(125,211,252,.58);
+  color:#e0faff;
+  font-size:13px;
+  font-weight:900;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 10px rgba(34,223,255,.18), inset 0 0 8px rgba(255,255,255,.08);
+  cursor:pointer;
+}
+.pageBackBtn:active{
+  transform:scale(.96);
+  filter:brightness(1.16);
+}
+
+.helpBtn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid rgba(125,211,252,.72);
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.32),transparent 30%),
+    linear-gradient(180deg,#12385f,#071a31);
+  color:#e0faff;
+  font-size:22px;
+  font-weight:900;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 12px rgba(34,223,255,.28),inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+  text-shadow:0 0 8px rgba(34,223,255,.72);
+}
+.helpBtn:active{transform:scale(.94);filter:brightness(1.18)}
+.headerRightGroup{display:flex;align-items:center;gap:8px}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="content">
+    <header class="commonHeader">
+      <button class="logoMiniBtn" onclick="goWithSE('index.html')">
+        <img class="logoMini" src="assets/ui/logo_main.png" alt="Brave Frontier Kingdom">
+      </button>
+
+      <div class="headerRightGroup">
+        <button class="helpBtn" type="button" onclick="goWithSE('help.html')">?</button>
+        <button class="playerBtn" id="playerBtn">
+          <img class="playerIcon" src="assets/character_icon/icon_onyx.png" alt="Player">
+        </button>
+      </div>
+
+      <nav class="navMenu" id="navMenu">
+        <div class="navHeader">
+          <img class="navHeaderIcon" src="assets/character_icon/icon_onyx.png" alt="">
+          <div class="navHeaderText">
+            <div class="navPlayerName">PLAYER</div>
+            <div class="navPlayerSub">Onyx Icon</div>
+          </div>
+        </div>
+
+        <button class="navItem" onclick="goWithSE('index.html')">PROFILE</button>
+        <button class="navItem" onclick="goWithSE('difficulty.html')">BATTLE</button>
+        <button class="navItem" onclick="goWithSE('party.html')">PARTY</button>
+        <button class="navItem" onclick="goWithSE('character_list.html')">CODEX</button>
+        <button class="navItem disabled" onclick="playMenuSE('menu_cancel'); alert('LINKは後で実装します')">LINK</button>
+        <button class="navItem disabled" onclick="playMenuSE('menu_cancel'); alert('ACHIEVEMENTSは後で実装します')">ACHIEVEMENTS</button>
+      </nav>
+    </header>
+
+    <button class="pageBackBtn" type="button" onclick="goWithSE('index.html')">戻る</button>
+
+    <div class="titleArea">
+      <div class="title">CHARACTER</div>
+      <div class="subTitle">仲間になるキャラクター一覧です。<br>タップで詳細を確認できます。</div>
+    </div>
+
+    <div class="filterRow" id="filterRow"></div>
+    <div class="countText" id="countText"></div>
+    <div class="charGrid" id="charGrid"></div>
+    <div class="emptyBox" id="emptyBox" style="display:none;">表示できるキャラクターがいません。</div>
+
+    <div class="footerNote">
+      ※ LOCK中のキャラも一覧では表示されます。<br>
+      ※ 編成可能かどうかは、パーティ編成画面側で判定します。
+    </div>
+  </div>
+</div>
+
+<script src="js/game_sounds.js"></script>
+<script src="js/characters.js"></script>
+<script>
+
+function playMenuSE(key="menu_select"){
+  if(window.BFK_SOUNDS){
+    BFK_SOUNDS.play(key);
+  }
+}
+
+function goWithSE(url,key="menu_select"){
+  playMenuSE(key);
+  setTimeout(()=>{ location.href=url; },110);
+}
+
+function setupHeaderMenu(){
+  const playerBtn=document.getElementById("playerBtn");
+  const navMenu=document.getElementById("navMenu");
+  if(!playerBtn||!navMenu)return;
+
+  playerBtn.addEventListener("click",e=>{
+    e.stopPropagation();
+    const willOpen=!navMenu.classList.contains("show");
+    playMenuSE(willOpen?"menu_open":"menu_close");
+    navMenu.classList.toggle("show");
+  });
+
+  document.addEventListener("click",e=>{
+    if(!navMenu.contains(e.target)&&e.target!==playerBtn){
+      if(navMenu.classList.contains("show"))playMenuSE("menu_close");
+      navMenu.classList.remove("show");
+    }
+  });
+}
+
+setupHeaderMenu();
+
+const filterRow = document.getElementById("filterRow");
+const charGrid = document.getElementById("charGrid");
+const emptyBox = document.getElementById("emptyBox");
+const countText = document.getElementById("countText");
+const playerBtn = document.getElementById("playerBtn");
+const navMenu = document.getElementById("navMenu");
+
+let currentFilter = "all";
+
+
+const filters = [
+  { id:"all", label:"ALL" },
+  { id:"unlocked", label:"解放" },
+  { id:"locked", label:"LOCK" }
+];
+
+function safeGetAllCharacters(){
+  if(typeof getAllCharacters === "function")return getAllCharacters();
+  if(typeof CHARACTERS === "object")return Object.values(CHARACTERS);
+  return [];
+}
+
+function safeIsUnlocked(character){
+  if(typeof isCharacterUnlocked === "function")return isCharacterUnlocked(character);
+  return character && character.unlock && character.unlock.status === "unlocked";
+}
+
+function safeGetCharacterImage(character){
+  if(typeof getCharacterImage === "function")return getCharacterImage(character);
+  return character.image || "";
+}
+
+function shortAttributeName(attributeName){
+  return String(attributeName || "").replace("属性","") || "?";
+}
+
+function getFilteredCharacters(){
+  const list = safeGetAllCharacters().filter(character => !character.enemyOnly && !character.hiddenFromList);
+
+  return list.filter(character => {
+    const unlocked = safeIsUnlocked(character);
+
+    if(currentFilter === "unlocked")return unlocked;
+    if(currentFilter === "locked")return !unlocked;
+    return true;
+  });
+}
+
+function renderFilters(){
+  filterRow.innerHTML = "";
+
+  filters.forEach(filter => {
+    const button = document.createElement("button");
+    button.className = "filterBtn" + (currentFilter === filter.id ? " active" : "");
+    button.type = "button";
+    button.textContent = filter.label;
+    button.addEventListener("click", () => {
+      playMenuSE();
+      currentFilter = filter.id;
+      render();
+    });
+    filterRow.appendChild(button);
+  });
+}
+
+function renderCharacters(){
+  const characters = getFilteredCharacters();
+  const allCount = safeGetAllCharacters().filter(character => !character.enemyOnly && !character.hiddenFromList).length;
+  charGrid.innerHTML = "";
+  emptyBox.style.display = characters.length ? "none" : "block";
+  countText.textContent = `${characters.length} / ${allCount}`;
+
+  characters.forEach(character => {
+    const unlocked = safeIsUnlocked(character);
+    const card = document.createElement("button");
+    card.className = "charCard" + (unlocked ? "" : " locked");
+    card.type = "button";
+
+    card.innerHTML = `
+      <div class="attrPill attr-${character.attribute}">${shortAttributeName(character.attributeName)}</div>
+      <div class="lockBadge">LOCK</div>
+      <div class="portraitWrap">
+        <div class="portrait">
+          <img src="${safeGetCharacterImage(character)}" alt="${character.name}">
+        </div>
+      </div>
+      <div class="charName">${character.name}</div>
+    `;
+
+    card.addEventListener("click", () => {
+      goWithSE(`character_detail.html?id=${character.id}&back=character_list`);
+    });
+
+    charGrid.appendChild(card);
+  });
+}
+
+function render(){
+  renderFilters();
+  renderCharacters();
+}
+
+render();
+</script>
+</body>
+</html>

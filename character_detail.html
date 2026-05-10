@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャラクター詳細</title>
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#020617;
+  color:#fff;
+  font-family:sans-serif;
+}
+
+.page{
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.55)),
+    url("assets/ui/background_2.jpg");
+  background-size:cover;
+  background-position:center;
+}
+
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 12%,rgba(125,211,252,.16),transparent 35%),
+    linear-gradient(180deg,rgba(2,6,23,.25),rgba(2,6,23,.82));
+  pointer-events:none;
+}
+
+.content{
+  position:relative;
+  z-index:2;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.header{
+  height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 12px;
+}
+
+.backBtn{
+  border:none;
+  color:#e0faff;
+  font-weight:bold;
+  font-size:14px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  border:1px solid rgba(125,211,252,.65);
+  box-shadow:0 0 10px rgba(34,223,255,.22),inset 0 0 8px rgba(255,255,255,.1);
+  cursor:pointer;
+}
+
+.headerTitle{
+  font-size:13px;
+  font-weight:bold;
+  color:#e0faff;
+  letter-spacing:1px;
+  text-shadow:0 0 8px rgba(34,223,255,.65);
+}
+
+.headerSpacer{
+  width:58px;
+}
+
+.hero{
+  position:relative;
+  padding:0 16px 12px;
+  overflow:visible;
+}
+
+.heroCard{
+  position:relative;
+  min-height:148px;
+  border:1px solid rgba(125,211,252,.62);
+  background:
+    radial-gradient(circle at 30% 20%,rgba(125,211,252,.18),transparent 36%),
+    linear-gradient(135deg,rgba(15,23,42,.92),rgba(3,7,18,.9));
+  box-shadow:
+    inset 0 0 18px rgba(255,255,255,.07),
+    0 0 18px rgba(0,0,0,.45);
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+  padding:14px;
+  display:grid;
+  grid-template-columns:116px 1fr;
+  gap:12px;
+  align-items:center;
+}
+
+.heroNavBtn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%) rotate(45deg);
+  width:28px;
+  height:28px;
+  z-index:8;
+  border:none;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,0) 28%),
+    radial-gradient(circle at 35% 30%,rgba(224,250,255,.78),transparent 28%),
+    linear-gradient(135deg,#0f3b66,#38bdf8 45%,#082f49 100%);
+  border:2px solid rgba(224,250,255,.82);
+  box-shadow:
+    inset 0 0 8px rgba(255,255,255,.2),
+    inset 0 -4px 8px rgba(0,0,0,.3),
+    0 0 10px rgba(34,223,255,.5),
+    0 0 18px rgba(34,223,255,.18);
+  cursor:pointer;
+  padding:0;
+}
+
+.heroNavBtn::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 45%);
+}
+
+.heroNavBtn.prev{ left:4px; }
+.heroNavBtn.next{ right:4px; }
+
+.heroNavBtn:active{
+  filter:brightness(1.18);
+  transform:translateY(-50%) rotate(45deg) scale(.92);
+}
+
+.characterFrame{
+  position:relative;
+  width:108px;
+  height:108px;
+  margin:auto;
+  border-radius:50%;
+  padding:5px;
+  background:linear-gradient(180deg,#cfd5dd,#7a828e 55%,#3a4047);
+  box-shadow:
+    inset 0 0 8px rgba(255,255,255,.32),
+    0 0 18px rgba(34,223,255,.18);
+}
+
+.characterFrame::after{
+  content:"";
+  position:absolute;
+  inset:-7px;
+  border-radius:50%;
+  border:1px solid rgba(125,211,252,.28);
+  box-shadow:0 0 14px rgba(34,223,255,.28);
+}
+
+.characterImage{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  overflow:hidden;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.2);
+}
+
+.characterImage img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  transform:scale(1.08);
+}
+
+.charInfo{
+  text-align:left;
+}
+
+.topInfoRow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+
+.attribute{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:bold;
+  color:#dbeafe;
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(15,23,42,.72);
+  border:1px solid rgba(255,255,255,.18);
+}
+
+.lockBadge{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  min-width:58px;
+  height:24px;
+  padding:0 10px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:#fecaca;
+  border:1px solid rgba(248,113,113,.65);
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%),
+    linear-gradient(180deg,#58111c,#1f0710);
+  box-shadow:
+    inset 0 0 8px rgba(255,255,255,.08),
+    0 0 10px rgba(248,113,113,.32);
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  text-shadow:0 0 8px rgba(248,113,113,.85);
+}
+
+.lockBadge.show{
+  display:inline-flex;
+}
+
+.attrDot{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  border:1px solid #e5e7eb;
+  box-shadow:0 0 10px rgba(15,23,42,.9);
+}
+
+.attr-fire{background:linear-gradient(180deg,#fb923c,#7f1d1d)}
+.attr-tree{background:linear-gradient(180deg,#86efac,#14532d)}
+.attr-thunder{background:linear-gradient(180deg,#fde047,#854d0e)}
+.attr-water{background:linear-gradient(180deg,#7dd3fc,#1e3a8a)}
+.attr-light{background:linear-gradient(180deg,#ffffff,#facc15)}
+.attr-dark{background:linear-gradient(180deg,#475569,#020617)}
+
+.charName{
+  font-size:30px;
+  line-height:1;
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:2px 2px 0 #000,0 0 12px rgba(125,211,252,.35);
+  margin-bottom:8px;
+}
+
+.charRole{
+  font-size:12px;
+  line-height:1.5;
+  color:#cbd5e1;
+}
+
+.scrollArea{
+  flex:1;
+  overflow-y:auto;
+  padding:0 16px 22px;
+}
+
+.section{
+  position:relative;
+  margin:10px 0 14px;
+  padding:14px;
+  border:1px solid rgba(125,211,252,.5);
+  background:
+    radial-gradient(circle at 50% 0%,rgba(125,211,252,.12),transparent 40%),
+    linear-gradient(180deg,rgba(15,23,42,.94),rgba(2,6,23,.94));
+  box-shadow:
+    inset 0 0 16px rgba(255,255,255,.05),
+    0 0 12px rgba(0,0,0,.42);
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+}
+
+.sectionTitle{
+  display:inline-block;
+  font-size:13px;
+  font-weight:bold;
+  color:#e0faff;
+  letter-spacing:1px;
+  padding:3px 10px;
+  margin-bottom:10px;
+  background:linear-gradient(180deg,#0c355d,#071325);
+  border:1px solid rgba(125,211,252,.65);
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  text-shadow:0 0 8px #22dfff;
+}
+
+.formTabs{
+  display:none;
+  gap:8px;
+  margin:0 0 10px;
+}
+
+.formTabs.show{
+  display:flex;
+}
+
+.formTab{
+  flex:1;
+  border:none;
+  color:#dbeafe;
+  font-weight:bold;
+  font-size:12px;
+  padding:8px 10px;
+  background:linear-gradient(180deg,#111827,#020617);
+  border:1px solid rgba(125,211,252,.25);
+  clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);
+  filter:brightness(.72);
+  cursor:pointer;
+}
+
+.formTab.active{
+  color:#f0fdff;
+  border-color:rgba(125,211,252,.9);
+  background:linear-gradient(180deg,#0c355d,#071325);
+  box-shadow:0 0 10px rgba(34,223,255,.45),inset 0 0 8px rgba(255,255,255,.12);
+  filter:brightness(1.1);
+}
+
+.statsGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.statBox{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 10px;
+  background:linear-gradient(180deg,#0b1224,#050913);
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:inset 0 0 8px rgba(0,0,0,.72);
+}
+
+.statLabel{
+  font-size:12px;
+  color:#93c5fd;
+  font-weight:bold;
+}
+
+.statValue{
+  font-size:20px;
+  font-weight:900;
+  text-shadow:1px 1px 0 #000;
+}
+
+.passiveName,
+.skillName,
+.bbName,
+.unlockName{
+  font-size:17px;
+  font-weight:900;
+  margin-bottom:6px;
+  color:#fff;
+  text-shadow:1px 1px 0 #000,0 0 8px rgba(255,255,255,.16);
+}
+
+.description{
+  font-size:13px;
+  line-height:1.65;
+  color:#dbeafe;
+  text-align:left;
+  white-space:pre-line;
+}
+
+.handPanel{
+  margin:10px 0 12px;
+  padding:10px 12px 12px;
+  border:1px solid rgba(125,211,252,.45);
+  background:
+    radial-gradient(circle at 50% 18%,rgba(125,211,252,.18),transparent 48%),
+    linear-gradient(180deg,rgba(15,23,42,.94),rgba(2,6,23,.94));
+  box-shadow:
+    inset 0 0 14px rgba(255,255,255,.05),
+    0 0 12px rgba(0,0,0,.38);
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+}
+
+.handPanelTitle{
+  font-size:11px;
+  font-weight:bold;
+  color:#93c5fd;
+  letter-spacing:1px;
+  margin-bottom:6px;
+  text-align:center;
+}
+
+.skillTabs{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+}
+
+.skillTab{
+  width:58px;
+  height:58px;
+  border:none;
+  background:none;
+  padding:0;
+  cursor:pointer;
+  position:relative;
+  filter:brightness(.62) drop-shadow(0 4px 5px rgba(0,0,0,.5));
+  transform:scale(.9);
+  transition:transform .15s ease, filter .15s ease;
+}
+
+.skillTab.active{
+  filter:brightness(1.18) drop-shadow(0 0 10px rgba(34,223,255,.72));
+  transform:scale(1);
+}
+
+.skillTab::after{
+  content:attr(data-label);
+  position:absolute;
+  left:50%;
+  bottom:-11px;
+  transform:translateX(-50%);
+  font-size:10px;
+  font-weight:bold;
+  color:#e0faff;
+  text-shadow:1px 1px 0 #000,0 0 6px #22dfff;
+}
+
+.skillTab img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.bbBox{
+  border-color:rgba(250,204,21,.55);
+  background:
+    radial-gradient(circle at 50% 0%,rgba(250,204,21,.14),transparent 42%),
+    linear-gradient(180deg,rgba(15,23,42,.95),rgba(2,6,23,.95));
+}
+
+.bbTitleLabel{
+  color:#fef9c3;
+  border-color:rgba(250,204,21,.72);
+  background:linear-gradient(180deg,#5f430c,#251807);
+  text-shadow:0 0 8px rgba(250,204,21,.8);
+}
+
+.unlockBox{
+  border-color:rgba(148,163,184,.45);
+}
+
+.unlockTitleLabel{
+  color:#e2e8f0;
+  border-color:rgba(148,163,184,.65);
+  background:linear-gradient(180deg,#334155,#0f172a);
+  text-shadow:0 0 8px rgba(226,232,240,.45);
+}
+
+.unlockStatus{
+  display:inline-block;
+  margin-bottom:8px;
+  padding:4px 9px;
+  font-size:11px;
+  font-weight:bold;
+  border-radius:999px;
+  background:rgba(15,23,42,.85);
+  border:1px solid rgba(255,255,255,.16);
+  color:#cbd5e1;
+}
+
+.unlockStatus.locked{
+  color:#fca5a5;
+  border-color:rgba(248,113,113,.45);
+}
+
+.unlockStatus.unlocked{
+  color:#86efac;
+  border-color:rgba(74,222,128,.45);
+}
+
+::-webkit-scrollbar{
+  width:6px;
+}
+::-webkit-scrollbar-thumb{
+  background:rgba(125,211,252,.35);
+  border-radius:999px;
+}
+
+.pageBackBtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  margin:10px 0 8px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(125,211,252,.58);
+  color:#e0faff;
+  font-size:13px;
+  font-weight:900;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 10px rgba(34,223,255,.18), inset 0 0 8px rgba(255,255,255,.08);
+  cursor:pointer;
+}
+.pageBackBtn:active{
+  transform:scale(.96);
+  filter:brightness(1.16);
+}
+
+.helpBtn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid rgba(125,211,252,.72);
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.32),transparent 30%),
+    linear-gradient(180deg,#12385f,#071a31);
+  color:#e0faff;
+  font-size:22px;
+  font-weight:900;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 12px rgba(34,223,255,.28),inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+  text-shadow:0 0 8px rgba(34,223,255,.72);
+}
+.helpBtn:active{transform:scale(.94);filter:brightness(1.18)}
+.headerRightGroup{display:flex;align-items:center;gap:8px}
+
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="content">
+    <div class="header">
+      <div class="headerSpacer"></div>
+      <div class="headerTitle">CHARACTER DETAIL</div>
+      <button class="helpBtn" type="button" onclick="goHelpFromDetail()">?</button>
+    </div>
+
+    <button class="pageBackBtn" id="backBtn" type="button">戻る</button>
+
+    <div class="hero">
+      <button class="heroNavBtn prev" id="prevCharacter"></button>
+      <button class="heroNavBtn next" id="nextCharacter"></button>
+
+      <div class="heroCard">
+        <div class="characterFrame">
+          <div class="characterImage">
+            <img id="charImage" src="" alt="">
+          </div>
+        </div>
+
+        <div class="charInfo">
+          <div class="topInfoRow">
+            <div class="attribute">
+              <span id="attrDot" class="attrDot"></span>
+              <span id="charAttribute"></span>
+            </div>
+            <div class="lockBadge" id="lockBadge">LOCK</div>
+          </div>
+
+          <div class="charName" id="charName"></div>
+          <div class="charRole" id="charRole"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrollArea">
+      <div class="formTabs" id="formTabs"></div>
+
+      <section class="section">
+        <div class="sectionTitle">STATUS</div>
+        <div class="statsGrid">
+          <div class="statBox"><span class="statLabel">HP</span><span class="statValue" id="statHp"></span></div>
+          <div class="statBox"><span class="statLabel">ATK</span><span class="statValue" id="statAtk"></span></div>
+          <div class="statBox"><span class="statLabel">DEF</span><span class="statValue" id="statDef"></span></div>
+          <div class="statBox"><span class="statLabel">SPD</span><span class="statValue" id="statSpd"></span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sectionTitle">PASSIVE</div>
+        <div class="passiveName" id="passiveName"></div>
+        <div class="description" id="passiveDescription"></div>
+      </section>
+
+      <div class="handPanel">
+        <div class="handPanelTitle">HAND SKILL</div>
+        <div class="skillTabs">
+          <button class="skillTab active" data-hand="rock" data-label="グー">
+            <img src="assets/ui/btn_rock.png" alt="グー">
+          </button>
+          <button class="skillTab" data-hand="scissors" data-label="チョキ">
+            <img src="assets/ui/btn_scissors.png" alt="チョキ">
+          </button>
+          <button class="skillTab" data-hand="paper" data-label="パー">
+            <img src="assets/ui/btn_paper.png" alt="パー">
+          </button>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="sectionTitle">SKILL</div>
+        <div class="skillName" id="skillName"></div>
+        <div class="description" id="skillDescription"></div>
+      </section>
+
+      <section class="section bbBox">
+        <div class="sectionTitle bbTitleLabel">BRAVE BURST</div>
+        <div class="bbName" id="bbName"></div>
+        <div class="description" id="bbDescription"></div>
+      </section>
+
+      <section class="section unlockBox">
+        <div class="sectionTitle unlockTitleLabel">UNLOCK</div>
+        <div class="unlockStatus" id="unlockStatus"></div>
+        <div class="unlockName" id="unlockTitle"></div>
+        <div class="description" id="unlockDescription"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="js/characters.js">
+function goHelpFromDetail(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="help.html"; },120);
+}
+</script>
+<script>
+const params = new URLSearchParams(location.search);
+const requestedId = params.get("id");
+const backType = params.get("back");
+const backSlot = params.get("slot");
+
+let characterList = [];
+let currentIndex = 0;
+let currentCharacterId = requestedId || "onyx";
+let currentFormId = null;
+let currentHand = "rock";
+
+const formTabs = document.getElementById("formTabs");
+const backBtn = document.getElementById("backBtn");
+
+const prevCharacter = document.getElementById("prevCharacter");
+const nextCharacter = document.getElementById("nextCharacter");
+
+const charImage = document.getElementById("charImage");
+const attrDot = document.getElementById("attrDot");
+const charAttribute = document.getElementById("charAttribute");
+const charName = document.getElementById("charName");
+const charRole = document.getElementById("charRole");
+const lockBadge = document.getElementById("lockBadge");
+
+const statHp = document.getElementById("statHp");
+const statAtk = document.getElementById("statAtk");
+const statDef = document.getElementById("statDef");
+const statSpd = document.getElementById("statSpd");
+
+const passiveName = document.getElementById("passiveName");
+const passiveDescription = document.getElementById("passiveDescription");
+
+const skillName = document.getElementById("skillName");
+const skillDescription = document.getElementById("skillDescription");
+
+const bbName = document.getElementById("bbName");
+const bbDescription = document.getElementById("bbDescription");
+
+const unlockStatus = document.getElementById("unlockStatus");
+const unlockTitle = document.getElementById("unlockTitle");
+const unlockDescription = document.getElementById("unlockDescription");
+
+const tabs = document.querySelectorAll(".skillTab");
+
+backBtn.addEventListener("click", () => {
+  if (backType === "unit_select") {
+    location.href = `unit_select.html?slot=${backSlot || 0}`;
+    return;
+  }
+  history.back();
+});
+
+function initializeCharacterList() {
+  characterList = getAllCharacters().filter(character => !character.enemyOnly && !character.hiddenFromList);
+  currentIndex = Math.max(0, characterList.findIndex(character => character.id === currentCharacterId));
+
+  prevCharacter.addEventListener("click", () => {
+    moveCharacter(-1);
+  });
+
+  nextCharacter.addEventListener("click", () => {
+    moveCharacter(1);
+  });
+}
+
+function moveCharacter(direction) {
+  if (characterList.length === 0) return;
+
+  currentIndex += direction;
+
+  if (currentIndex < 0) currentIndex = characterList.length - 1;
+  if (currentIndex >= characterList.length) currentIndex = 0;
+
+  const nextCharacterData = characterList[currentIndex];
+  currentCharacterId = nextCharacterData.id;
+  currentFormId = nextCharacterData.hasForms ? nextCharacterData.defaultForm : null;
+  currentHand = "rock";
+
+  tabs.forEach(tab => tab.classList.remove("active"));
+  document.querySelector('.skillTab[data-hand="rock"]').classList.add("active");
+
+  renderCharacter();
+}
+
+function renderCharacter() {
+  const character = getCharacter(currentCharacterId);
+  if (!character) return;
+
+  if (character.hasForms && !currentFormId) {
+    currentFormId = character.defaultForm;
+  }
+
+  const stats = getCharacterBaseStats(character, currentFormId);
+  const passive = getCharacterPassive(character, currentFormId);
+  const skills = getCharacterSkills(character, currentFormId);
+  const braveBurst = getCharacterBraveBurst(character, currentFormId);
+  const unlock = getCharacterUnlock(character);
+  const imagePath = getCharacterImage(character, currentFormId);
+
+  charImage.src = imagePath;
+  charImage.alt = character.name;
+
+  attrDot.className = "attrDot attr-" + character.attribute;
+  charAttribute.textContent = character.attributeName;
+  charName.textContent = character.name;
+  charRole.textContent = character.role;
+
+  renderLockBadge(unlock);
+  renderFormTabs(character);
+
+  statHp.textContent = stats.hp;
+  statAtk.textContent = stats.atk;
+  statDef.textContent = stats.def;
+  statSpd.textContent = stats.spd;
+
+  passiveName.textContent = passive.name;
+  passiveDescription.textContent = passive.description;
+
+  bbName.textContent = braveBurst.name;
+  bbDescription.textContent = braveBurst.description;
+
+  renderSkill(skills, currentHand);
+  renderUnlock(unlock);
+}
+
+function renderLockBadge(unlock) {
+  if (!unlock || unlock.status !== "unlocked") {
+    lockBadge.classList.add("show");
+  } else {
+    lockBadge.classList.remove("show");
+  }
+}
+
+function renderFormTabs(character) {
+  formTabs.innerHTML = "";
+
+  if (!character.hasForms) {
+    formTabs.classList.remove("show");
+    return;
+  }
+
+  formTabs.classList.add("show");
+
+  Object.values(character.forms).forEach(form => {
+    const button = document.createElement("button");
+    button.className = "formTab";
+
+    if (form.formId === currentFormId) {
+      button.classList.add("active");
+    }
+
+    button.textContent = form.formName;
+
+    button.onclick = () => {
+      currentFormId = form.formId;
+      renderCharacter();
+    };
+
+    formTabs.appendChild(button);
+  });
+}
+
+function renderSkill(skills, hand) {
+  const skill = skills[hand];
+
+  if (!skill) {
+    skillName.textContent = "";
+    skillDescription.textContent = "";
+    return;
+  }
+
+  skillName.textContent = skill.name;
+  skillDescription.textContent = skill.description;
+}
+
+function renderUnlock(unlock) {
+  if (!unlock) {
+    unlockStatus.textContent = "不明";
+    unlockStatus.className = "unlockStatus locked";
+    unlockTitle.textContent = "解放条件";
+    unlockDescription.textContent = "解放条件未設定";
+    return;
+  }
+
+  if (unlock.status === "unlocked") {
+    unlockStatus.textContent = "解放済み";
+    unlockStatus.className = "unlockStatus unlocked";
+  } else {
+    unlockStatus.textContent = "未解放";
+    unlockStatus.className = "unlockStatus locked";
+  }
+
+  if (unlock.type === "nft") {
+    unlockTitle.textContent = unlock.collectionName || "NFT";
+  } else if (unlock.type === "clear_difficulty") {
+    unlockTitle.textContent = unlock.title || "難易度クリア";
+  } else if (unlock.type === "unknown") {
+    unlockTitle.textContent = "解放条件未定";
+  } else {
+    unlockTitle.textContent = "解放条件";
+  }
+
+  unlockDescription.textContent = unlock.description || "解放条件未設定";
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    currentHand = tab.dataset.hand;
+    tabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+
+    const character = getCharacter(currentCharacterId);
+    const skills = getCharacterSkills(character, currentFormId);
+    renderSkill(skills, currentHand);
+  });
+});
+
+initializeCharacterList();
+renderCharacter();
+
+function goHelpFromDetail(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="help.html"; },120);
+}
+</script>
+</body>
+</html>

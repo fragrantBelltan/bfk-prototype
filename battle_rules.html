@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BATTLE RULES - ブレイブフロンティアキングダム</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#020617;color:#fff;font-family:sans-serif;text-align:left}
+body{display:flex;justify-content:center;overflow:auto}
+.page{width:430px;min-height:932px;position:relative;overflow:hidden;background:#020617}
+.page::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,.2),rgba(2,6,23,.9)),url("assets/ui/background_2.jpg");background-size:cover;background-position:center;opacity:.95}
+.content{position:relative;z-index:2;min-height:932px;padding:0 14px 28px}
+.header{height:58px;display:flex;align-items:center;justify-content:space-between;margin:0 -14px;padding:6px 10px;background:linear-gradient(180deg,rgba(2,8,20,.96),rgba(3,15,30,.90));border-bottom:1px solid rgba(125,211,252,.22);box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.04)}
+.backBtn,.ruleBtn{border:none;color:#e0faff;font-weight:900;font-size:14px;padding:9px 15px;border-radius:999px;background:linear-gradient(180deg,#12385f,#071a31);border:1px solid rgba(125,211,252,.65);box-shadow:0 0 10px rgba(34,223,255,.22),inset 0 0 8px rgba(255,255,255,.1);cursor:pointer;text-shadow:0 0 8px rgba(34,223,255,.55)}
+.backBtn:active,.ruleBtn:active{transform:scale(.96);filter:brightness(1.16)}
+.headerTitle{font-size:13px;font-weight:900;color:#e0faff;letter-spacing:1px;text-align:center;text-shadow:0 0 8px rgba(34,223,255,.65)}
+.titleArea{text-align:center;margin-top:20px;margin-bottom:16px}
+.title{font-size:26px;font-weight:1000;letter-spacing:1px;text-shadow:2px 2px 0 #000,0 0 12px rgba(34,223,255,.45)}
+.subTitle{font-size:12px;color:#bae6fd;line-height:1.6;margin-top:6px}
+.card{margin:12px 0;padding:14px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(2,6,23,.94));border:1px solid rgba(125,211,252,.34);box-shadow:0 0 16px rgba(0,0,0,.35),inset 0 0 12px rgba(255,255,255,.04)}
+.cardTitle{font-size:16px;font-weight:1000;color:#f8fbff;margin-bottom:8px;text-shadow:1px 1px 0 #000,0 0 10px rgba(34,223,255,.45)}
+.cardBody{font-size:12px;line-height:1.75;color:#dbeafe}
+.cardBody strong{color:#fff}
+.cardBody ul{margin:7px 0 0 1.2em;padding:0}
+.cardBody li{margin:3px 0}
+.note{margin-top:8px;padding:9px 10px;border-radius:12px;background:rgba(14,165,233,.12);border:1px solid rgba(125,211,252,.25);color:#e0faff}
+.warning{margin-top:8px;padding:9px 10px;border-radius:12px;background:rgba(239,68,68,.12);border:1px solid rgba(251,113,133,.25);color:#ffe4e6}
+.linkRow{display:flex;gap:10px;margin:14px 0 6px}
+.linkRow .ruleBtn{flex:1;text-align:center}
+</style>
+</head>
+<body>
+<div class="page"><div class="content">
+  <div class="header">
+    <button class="backBtn" onclick="goBack()">戻る</button>
+    <div class="headerTitle">BATTLE RULES</div>
+    <button class="backBtn" onclick="goPage('index.html')">HOME</button>
+  </div>
+  <div class="titleArea">
+    <div class="title">BATTLE RULES</div>
+    <div class="subTitle">バトル中に迷いやすいルールをまとめています。</div>
+  </div>
+  
+  
+  <div class="card">
+    <div class="cardTitle">1. バトルの基本</div>
+    <div class="cardBody">
+      バトルは3vs3で行います。敵全員のHPを0にすると勝利、自分のパーティ全員のHPが0になると敗北です。
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">2. アタック側とガード側</div>
+    <div class="cardBody">
+      行動ゲージが100%になったキャラが<strong>アタック側</strong>になります。アタック側はグー・チョキ・パーから攻撃スキルを選びます。攻撃を受ける側は<strong>ガード側</strong>になり、同じくグー・チョキ・パーを選んで防御します。
+      <div class="note">見た目はシンプルなじゃんけんバトルですが、基本は「攻撃側が勝った時だけスキル成功」する攻防ルールです。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">3. 行動ゲージとターゲット</div>
+    <div class="cardBody">
+      SPDが高いほど行動ゲージが早く溜まります。このゲームでは攻撃対象を自由に選ぶことはできません。基本的に、相手チームの中で<strong>行動ゲージが一番低いキャラ</strong>がガード側として選ばれます。
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">4. じゃんけん判定</div>
+    <div class="cardBody">
+      <ul>
+        <li><strong>攻撃側が勝ち：</strong>スキル成功。通常ダメージを与え、追加効果も発動します。</li>
+        <li><strong>あいこ：</strong>単体攻撃は50%ダメージ。追加効果は発動しません。</li>
+        <li><strong>ガード側が勝ち：</strong>ガード成功。基本的に10%ダメージ。追加効果は発動しません。</li>
+      </ul>
+      <div class="warning">ただし、自傷ダメージや味方へのダメージなどのデメリット効果は、あいこ・ガードされた場合でも発動します。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">5. 全体攻撃のルール</div>
+    <div class="cardBody">
+      全体攻撃は強力なぶん、成功させる必要があります。単体攻撃のあいこは50%ダメージですが、<strong>全体攻撃はあいこでも0ダメージ</strong>になります。ガードされた場合も0ダメージです。
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">6. BBクリスタルとブレイブバースト</div>
+    <div class="cardBody">
+      攻撃側がじゃんけんに勝つと、使用した手に対応したBBクリスタルが点灯します。
+      <ul>
+        <li>グーで勝利：赤のクリスタルが点灯</li>
+        <li>チョキで勝利：緑のクリスタルが点灯</li>
+        <li>パーで勝利：青のクリスタルが点灯</li>
+      </ul>
+      同じ手で続けて勝利すると、同じ色のクリスタルが1つずつ増えます。違う手で勝利した場合、それまでのクリスタルはリセットされ、新しい手のクリスタルが1個から点灯します。<br><br>
+      あいこの場合、BBクリスタルは変化せず保持されます。負けてガードされた場合、点灯していたBBクリスタルはすべて失われます。<br><br>
+      同じ色のBBクリスタルが3つ点灯した状態で攻撃ターンが来ると、ブレイブバーストを発動できます。<strong>ブレイブバーストはじゃんけんを行わず、必ず成功する強力な必殺技</strong>です。
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">7. バフ・デバフ</div>
+    <div class="cardBody">
+      攻撃アップ、防御アップ、素早さアップなどはバフです。攻撃ダウン、防御ダウン、素早さダウンなどはデバフです。同じ種類のバフ・デバフは重ねがけできません。すでに同じ効果がある場合、残りターンが長い方が優先されます。
+      <div class="note">バフ・デバフの残りターンは、そのキャラが攻撃行動を終えた時に減少します。付与されたばかりの効果は、その行動中にはすぐ消えません。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">8. 特殊ダメージ</div>
+    <div class="cardBody">
+      特殊ダメージは、通常の攻撃ヒットとは別のダメージです。追加ダメージ、反射ダメージ、自傷ダメージ、HPコストなどが特殊ダメージに含まれます。<br><br>
+      特殊ダメージは、基本的に別の反撃効果や反射効果を発動させません。
+      <ul>
+        <li>自傷ダメージを受けても、反射は発動しません。</li>
+        <li>反射ダメージを受けても、さらに反射し返すことはできません。</li>
+        <li>追加特殊ダメージで、反射や攻撃ヒット扱いの効果は発動しません。</li>
+      </ul>
+      <div class="note">反射は、通常の攻撃によるダメージを受けた時に発動します。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">9. フォームチェンジ</div>
+    <div class="cardBody">
+      一部のキャラは、特定の条件を満たすとフォームチェンジします。フォームチェンジすると、キャラの姿だけでなく、ステータス・パッシブ・グー/チョキ/パーのスキル・ブレイブバーストが変化する場合があります。
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">10. 属性相性</div>
+    <div class="cardBody">
+      属性相性があります。火・樹・雷・水は循環し、光と闇は互いに有利です。有利属性で攻撃すると与えるダメージが上昇します。
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardTitle">11. 勝利条件</div>
+    <div class="cardBody">
+      敵パーティ3体すべてのHPを0にすると勝利です。自分のパーティ3体すべてのHPが0になると敗北です。
+    </div>
+  </div>
+
+</div></div>
+<script src="js/game_sounds.js"></script>
+<script>
+function playMenuSE(key){ if(window.BFK_SOUNDS){ BFK_SOUNDS.play(key); } }
+function goPage(url){ playMenuSE('menu_select'); setTimeout(()=>{ location.href=url; },120); }
+function goBack(){ playMenuSE('menu_cancel'); setTimeout(()=>{ if(document.referrer){ history.back(); }else{ location.href='index.html'; } },120); }
+</script>
+</body>
+</html>

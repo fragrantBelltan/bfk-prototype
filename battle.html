@@ -1,0 +1,4008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ブレイブフロンティアキングダム</title>
+<style>
+*{box-sizing:border-box}
+html{
+  width:100%;
+  min-height:100%;
+  background:#020617;
+}
+body{
+  margin:0;
+  min-width:0;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  background:#020617;
+  color:#fff;
+  font-family:sans-serif;
+  text-align:center;
+  overflow:auto;
+}
+body.bfkCenterY{
+  align-items:center;
+}
+.gameShell{
+  width:430px;
+  height:932px;
+  flex:0 0 auto;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  position:relative;
+}
+.game{
+  width:430px;
+  height:932px;
+  flex:0 0 430px;
+  margin:0 auto;
+  background:#020617;
+  position:relative;
+  overflow:hidden;
+  transform:scale(var(--bfk-scale,1));
+  transform-origin:top center;
+}
+.battlefield{
+  width:430px;
+  height:932px;
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.42)),
+    var(--battle-bg-image, url("assets/ui/background_3.jpg"));
+  background-size:cover;
+  background-position:center;
+}
+
+.statusArea{position:absolute;top:8px;left:6px;right:6px;height:214px;z-index:10}
+.statusCol{position:absolute;top:0;width:48.5%}
+.statusCol.player{left:0}
+.statusCol.enemy{right:0}
+.card{height:62px;margin-bottom:7px;position:relative}
+.panel{
+  position:absolute;
+  top:12px;
+  height:48px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 30%),
+    linear-gradient(90deg,#06133d 0%,#0d3e97 22%,#1793d8 50%,#0d3e97 78%,#06133d 100%);
+  border:1px solid rgba(129,216,255,.75);
+  box-shadow:
+    inset 0 0 10px rgba(255,255,255,.16),
+    inset 0 -2px 8px rgba(0,0,0,.32),
+    0 0 8px rgba(0,0,0,.55);
+  overflow:visible;
+}
+.panel::after{
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:1px solid rgba(255,255,255,.12);
+  pointer-events:none;
+  opacity:.65;
+}
+.player .panel{left:39px;right:0;clip-path:polygon(8% 0,100% 0,93% 50%,100% 100%,8% 100%,0 50%)}
+.enemy .panel{left:0;right:39px;clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,7% 50%)}
+
+.card.attackCard .panel{
+  box-shadow:
+    inset 0 0 10px rgba(255,255,255,.18),
+    0 0 10px rgba(34,223,255,.85),
+    0 0 18px rgba(34,223,255,.35);
+  border-color:#67e8f9;
+}
+.card.guardCard .panel{
+  box-shadow:
+    inset 0 0 10px rgba(255,255,255,.14),
+    0 0 10px rgba(255,91,117,.75),
+    0 0 18px rgba(255,91,117,.28);
+  border-color:#ff92aa;
+}
+
+.roleTab{
+  position:absolute;
+  top:0;
+  height:16px;
+  min-width:56px;
+  padding:0 8px;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:.5px;
+  border:1px solid rgba(255,255,255,.35);
+  text-shadow:0 0 6px rgba(255,255,255,.25);
+  z-index:8;
+}
+.player .roleTab{left:74px;border-radius:0 0 10px 10px}
+.enemy .roleTab{right:74px;border-radius:0 0 10px 10px}
+.attackCard .roleTab{
+  display:flex;
+  background:linear-gradient(180deg,#0f172a,#0f4f73);
+  color:#79ecff;
+  box-shadow:0 0 10px rgba(34,223,255,.35);
+}
+.guardCard .roleTab{
+  display:flex;
+  background:linear-gradient(180deg,#2a0f18,#703244);
+  color:#ff9bb0;
+  box-shadow:0 0 10px rgba(255,91,117,.35);
+}
+
+.face{
+  position:absolute;
+  top:2px;
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  padding:3px;
+  z-index:7;
+  background:linear-gradient(180deg,#cfd5dd,#7a828e 55%,#3a4047 100%);
+  box-shadow:inset 0 0 6px rgba(255,255,255,.3),0 0 6px rgba(0,0,0,.35);
+}
+.player .face{left:0}
+.enemy .face{right:0}
+.faceInner{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  overflow:hidden;
+  background:#111;
+  border:1px solid rgba(255,255,255,.15);
+}
+.faceInner img{width:100%;height:100%;object-fit:cover;object-position:center center;transform:scale(1.08)}
+.attr{
+  position:absolute;
+  bottom:4px;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:#00ff36;
+  border:2px solid #fff;
+  z-index:8;
+}
+.player .attr{left:4px}
+.enemy .attr{right:4px}
+
+.statusMarks{
+  position:absolute;
+  top:36px;
+  width:58px;
+  display:flex;
+  justify-content:center;
+  gap:2px;
+  z-index:9;
+  pointer-events:none;
+}
+.player .statusMarks{right:6px}
+.enemy .statusMarks{left:6px;flex-direction:row-reverse}
+
+.statusMark{
+  position:relative;
+  width:16px;
+  height:16px;
+  border-radius:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  font-weight:900;
+  line-height:1;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:
+    0 0 4px rgba(0,0,0,.8),
+    inset 0 1px 2px rgba(255,255,255,.35),
+    inset 0 -2px 3px rgba(0,0,0,.35);
+  text-shadow:1px 1px 0 #000;
+}
+.statusMark.buff{
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.45),transparent 34%),
+    linear-gradient(180deg,#60a5fa,#1d4ed8 55%,#0f266f);
+  border-color:rgba(147,197,253,.95);
+}
+.statusMark.debuff{
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.42),transparent 34%),
+    linear-gradient(180deg,#fb7185,#be123c 58%,#5f0f20);
+  border-color:rgba(253,164,175,.95);
+}
+.statusMark.stack{
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.46),transparent 34%),
+    linear-gradient(180deg,#c084fc,#7e22ce 58%,#3b0764);
+  border-color:rgba(216,180,254,.96);
+  color:#f5e8ff;
+}
+.statusTurn{
+  position:absolute;
+  right:-4px;
+  bottom:-4px;
+  min-width:10px;
+  height:10px;
+  padding:0 2px;
+  border-radius:999px;
+  font-size:8px;
+  line-height:10px;
+  color:#fff;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 0 3px #000;
+}
+
+.nameText{
+  position:absolute;
+  top:18px;
+  font-size:12px;
+  font-weight:bold;
+  line-height:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:clip;
+  z-index:8;
+  text-shadow:1px 1px 0 #000,0 0 6px #000;
+  transform-origin:left center;
+}
+.player .nameText{left:70px;right:66px;text-align:left}
+.enemy .nameText{left:66px;right:70px;text-align:right;transform-origin:right center}
+
+.hpPlate{
+  position:absolute;
+  top:16px;
+  width:58px;
+  height:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  font-weight:bold;
+  line-height:1;
+  color:#fff;
+  z-index:8;
+  background:linear-gradient(180deg,#0d1428,#030712);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 0 5px rgba(255,255,255,.08),0 0 6px rgba(0,0,0,.35);
+  text-shadow:1px 1px 0 #000,0 0 5px #000;
+}
+.player .hpPlate{right:6px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.enemy .hpPlate{left:6px;clip-path:polygon(0 0,92% 0,100% 100%,8% 100%)}
+
+.barBlock{position:absolute;top:36px;height:20px;z-index:8}
+.player .barBlock{left:70px;right:70px}
+.enemy .barBlock{left:70px;right:70px}
+.barFrame{
+  position:relative;
+  height:8px;
+  background:linear-gradient(180deg,#0b1224,#050913);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 0 5px rgba(0,0,0,.85);
+  overflow:hidden;
+}
+.barFrame.hp{margin-bottom:4px}
+.player .barFrame{clip-path:polygon(2% 0,100% 0,98% 100%,0 100%)}
+.enemy .barFrame{clip-path:polygon(0 0,98% 0,100% 100%,2% 100%)}
+.barFill{height:100%;transition:width .35s ease}
+.hpFill{background:linear-gradient(180deg,#92ff83,#32d84c 55%,#14a928 100%)}
+.hpFill.danger{
+  background:linear-gradient(180deg,#ff9f9f,#ff4d4d 55%,#d31818 100%);
+  animation:dangerBlink .8s infinite;
+}
+@keyframes dangerBlink{50%{filter:brightness(1.5)}}
+.gaugeFill{background:linear-gradient(180deg,#8ef7ff,#35dfff 55%,#0ba8d8 100%)}
+
+.bbArea{position:absolute;top:224px;left:24px;right:24px;height:42px;z-index:9}
+.bbArea.hidden{display:none}
+.bbLeft,.bbRight{position:absolute;display:flex;gap:5px;align-items:center}
+.bbLeft{left:0}
+.bbRight{right:0;flex-direction:row-reverse}
+
+.bbCrystal{
+  position:relative;
+  width:22px;
+  height:34px;
+  clip-path:polygon(50% 0,90% 25%,80% 85%,50% 100%,20% 85%,10% 25%);
+  background:linear-gradient(180deg,#8c97a5,#4b5563 55%,#2f3945 100%);
+  box-shadow:0 0 5px rgba(0,0,0,.85),inset 0 1px 2px rgba(255,255,255,.25);
+  overflow:hidden;
+}
+.bbCrystalInner{
+  position:absolute;
+  left:1px;
+  right:1px;
+  top:1px;
+  bottom:1px;
+  clip-path:polygon(50% 0,90% 25%,80% 85%,50% 100%,20% 85%,10% 25%);
+  background:linear-gradient(180deg,#111827,#020617 70%);
+  box-shadow:inset 0 0 4px rgba(0,0,0,.85);
+}
+.bbCrystal.onRock .bbCrystalInner{
+  background:linear-gradient(180deg,#ffd3d3 0%,#ff6767 40%,#d61f3b 78%,#8c1025 100%);
+  box-shadow:0 0 11px rgba(255,70,70,.85),inset 0 0 6px rgba(255,255,255,.18);
+}
+.bbCrystal.onScissors .bbCrystalInner{
+  background:linear-gradient(180deg,#d8ffe6 0%,#5fed93 40%,#10b156 78%,#0c6a38 100%);
+  box-shadow:0 0 11px rgba(34,197,94,.85),inset 0 0 6px rgba(255,255,255,.18);
+}
+.bbCrystal.onPaper .bbCrystalInner{
+  background:linear-gradient(180deg,#d8ecff 0%,#67b5ff 40%,#2e7af0 78%,#1743a8 100%);
+  box-shadow:0 0 11px rgba(59,130,246,.9),inset 0 0 6px rgba(255,255,255,.18);
+}
+
+.bbText{
+  display:none;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  width:84px;
+  min-width:84px;
+  height:28px;
+  margin-left:6px;
+  padding:0 8px;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:.9px;
+  color:#f5fdff;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 30%),
+    linear-gradient(180deg,#0c355d,#071325 75%);
+  border:1px solid rgba(125,211,252,.9);
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  box-shadow:
+    inset 0 0 8px rgba(255,255,255,.16),
+    0 0 10px rgba(34,223,255,.58);
+  text-shadow:
+    0 0 3px #ffffff,
+    0 0 8px #22dfff,
+    0 0 14px #0ea5e9;
+}
+.bbRight .bbText{
+  margin-left:0;
+  margin-right:6px;
+}
+.bbText.show{
+  display:flex;
+  animation:burstReadyPulse .85s infinite;
+}
+.bbText::before,
+.bbText::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  width:10px;
+  height:2px;
+  background:#ecfeff;
+  box-shadow:0 0 6px #ffffff,0 0 12px #22dfff;
+  opacity:.72;
+  animation:burstSpark .55s infinite;
+}
+.bbText::before{left:-7px;transform:rotate(-18deg)}
+.bbText::after{right:-7px;transform:rotate(18deg)}
+@keyframes burstReadyPulse{
+  50%{
+    filter:brightness(1.22);
+    box-shadow:
+      inset 0 0 10px rgba(255,255,255,.22),
+      0 0 14px rgba(34,223,255,.85);
+  }
+}
+@keyframes burstSpark{
+  0%,100%{opacity:.12;width:5px}
+  50%{opacity:.95;width:14px}
+}
+
+.stage{
+  position:absolute;
+  top:276px;
+  left:0;
+  right:0;
+  bottom:145px;
+  z-index:5;
+  overflow:hidden;
+}
+.turnText{
+  position:absolute;
+  bottom:8px;
+  left:0;
+  right:0;
+  font-size:22px;
+  font-weight:bold;
+  text-shadow:2px 2px 0 #000,0 0 8px #fff;
+  z-index:20;
+}
+
+.detailPanel{
+  position:absolute;
+  right:10px;
+  bottom:148px;
+  width:252px;
+  min-height:84px;
+  padding:10px 12px;
+  display:none;
+  z-index:96;
+  text-align:left;
+  color:#e0faff;
+  border:1px solid rgba(125,211,252,.65);
+  background:
+    radial-gradient(circle at 20% 10%,rgba(125,211,252,.16),transparent 34%),
+    linear-gradient(180deg,rgba(15,23,42,.96),rgba(2,6,23,.98));
+  box-shadow:
+    0 0 18px rgba(0,0,0,.55),
+    inset 0 0 12px rgba(255,255,255,.05);
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+  pointer-events:none;
+}
+.detailPanel.show{display:block}
+.detailTitle{
+  font-size:13px;
+  font-weight:900;
+  color:#fff;
+  margin-bottom:6px;
+  text-shadow:1px 1px 0 #000,0 0 8px rgba(34,223,255,.48);
+}
+.detailBody{
+  font-size:11px;
+  line-height:1.55;
+  color:#c7e8ff;
+  white-space:normal;
+}
+
+.sprite{
+  position:absolute;
+  width:108px;
+  height:122px;
+  z-index:6;
+  transition:
+    left .42s ease,
+    right .42s ease,
+    top .42s ease,
+    transform .42s ease,
+    filter .42s ease,
+    opacity .42s ease;
+}
+.shadow{
+  position:absolute;
+  left:17px;
+  bottom:10px;
+  width:74px;
+  height:18px;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.50),rgba(0,0,0,.18) 55%,transparent 72%);
+  filter:blur(2px);
+  z-index:1;
+}
+.ring{
+  --gaugeDeg:0deg;
+  position:absolute;
+  left:18px;
+  bottom:8px;
+  width:70px;
+  height:18px;
+  border-radius:50%;
+  background:conic-gradient(#22dfff var(--gaugeDeg),rgba(34,223,255,.12) 0);
+  transform:perspective(80px) rotateX(65deg);
+  filter:drop-shadow(0 0 6px rgba(34,223,255,.45));
+  z-index:2;
+}
+.ring::after{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border-radius:50%;
+  background:rgba(2,6,23,.52);
+}
+.sprite.ready .ring{
+  filter:drop-shadow(0 0 10px #22dfff) drop-shadow(0 0 10px rgba(255,255,255,.45));
+  animation:ringReady .7s infinite;
+}
+@keyframes ringReady{
+  50%{transform:perspective(80px) rotateX(65deg) scale(1.06);opacity:1}
+}
+.floatBody{
+  position:absolute;
+  left:0;
+  top:0;
+  width:108px;
+  height:108px;
+  animation:floatCrystal 2.6s ease-in-out infinite;
+}
+@keyframes floatCrystal{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+.crystal{
+  position:absolute;
+  left:10px;
+  top:0;
+  width:88px;
+  height:88px;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:rgba(255,255,255,.92);
+  padding:4px;
+  z-index:5;
+}
+.crystalInner{
+  width:100%;
+  height:100%;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  overflow:hidden;
+  background:linear-gradient(135deg,#e0f2fe,#1d4ed8);
+}
+.crystalInner img{width:100%;height:100%;object-fit:cover;object-position:center center;transform:scale(1.08)}
+
+.p0{left:16px;top:30px}
+.p1{left:100px;top:142px}
+.p2{left:16px;top:254px}
+.e0{right:16px;top:30px}
+.e1{right:100px;top:142px}
+.e2{right:16px;top:254px}
+
+.cameraPlayer .focusAttacker{
+  left:44px!important;
+  right:auto!important;
+  top:210px!important;
+  transform:scale(1.28);
+  z-index:14;
+  filter:brightness(1.08);
+}
+.cameraPlayer .defenderBack0{right:252px!important;left:auto!important;top:48px!important;transform:scale(.76);z-index:5;opacity:.86}
+.cameraPlayer .defenderBack1{right:142px!important;left:auto!important;top:44px!important;transform:scale(.78);z-index:5;opacity:.88}
+.cameraPlayer .defenderBack2{right:32px!important;left:auto!important;top:48px!important;transform:scale(.76);z-index:5;opacity:.86}
+.cameraPlayer .defenderTarget{top:72px!important;transform:scale(.96)!important;z-index:10!important;opacity:1!important}
+
+.cameraEnemy .focusAttacker{
+  right:44px!important;
+  left:auto!important;
+  top:210px!important;
+  transform:scale(1.28);
+  z-index:14;
+  filter:brightness(1.08);
+}
+.cameraEnemy .defenderBack0{left:252px!important;right:auto!important;top:48px!important;transform:scale(.76);z-index:5;opacity:.86}
+.cameraEnemy .defenderBack1{left:142px!important;right:auto!important;top:44px!important;transform:scale(.78);z-index:5;opacity:.88}
+.cameraEnemy .defenderBack2{left:32px!important;right:auto!important;top:48px!important;transform:scale(.76);z-index:5;opacity:.86}
+.cameraEnemy .defenderTarget{top:72px!important;transform:scale(.96)!important;z-index:10!important;opacity:1!important}
+
+.cameraPlayer .nonFocus,
+.cameraEnemy .nonFocus{
+  opacity:0;
+  pointer-events:none;
+}
+.targetGlow .crystal{
+  background:#ff5b75;
+  box-shadow:0 0 16px #ff1744,0 0 34px rgba(255,23,68,.8);
+}
+.dead{opacity:.25;filter:grayscale(1)}
+
+.attackMotionPlayer{animation:attackMotionPlayer .45s ease}
+.attackMotionEnemy{animation:attackMotionEnemy .45s ease}
+@keyframes attackMotionPlayer{
+  0%{transform:translate(0,0) scale(1.28)}
+  45%{transform:translate(28px,-4px) scale(1.32);filter:brightness(1.35)}
+  100%{transform:translate(0,0) scale(1.28)}
+}
+@keyframes attackMotionEnemy{
+  0%{transform:translate(0,0) scale(1.28)}
+  45%{transform:translate(-28px,-4px) scale(1.32);filter:brightness(1.35)}
+  100%{transform:translate(0,0) scale(1.28)}
+}
+
+.damageShakePlayer{animation:damageShakePlayer .45s ease}
+.damageShakeEnemy{animation:damageShakeEnemy .45s ease}
+@keyframes damageShakePlayer{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(-18px,4px)}
+  50%{transform:translate(8px,-2px)}
+  75%{transform:translate(-6px,2px)}
+  100%{transform:translate(0,0)}
+}
+@keyframes damageShakeEnemy{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(18px,4px)}
+  50%{transform:translate(-8px,-2px)}
+  75%{transform:translate(6px,2px)}
+  100%{transform:translate(0,0)}
+}
+
+.guardShield{
+  position:absolute;
+  width:74px;
+  height:96px;
+  z-index:65;
+  pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(125,211,252,.28),rgba(255,255,255,.12));
+  border:2px solid rgba(219,234,254,.8);
+  clip-path:polygon(50% 0,92% 16%,82% 78%,50% 100%,18% 78%,8% 16%);
+  box-shadow:0 0 18px rgba(125,211,252,.9),inset 0 0 18px rgba(255,255,255,.65);
+  animation:guardShield .65s forwards;
+}
+@keyframes guardShield{
+  0%{opacity:0;transform:scale(.65) translateY(12px)}
+  25%{opacity:1;transform:scale(1.08) translateY(0)}
+  100%{opacity:0;transform:scale(1.18) translateY(-8px)}
+}
+
+.damagePop{
+  position:absolute;
+  z-index:90;
+  font-size:30px;
+  font-weight:bold;
+  color:#ff1744;
+  text-shadow:2px 2px 0 #000,0 0 8px #ffffff;
+  animation:damagePop .85s forwards;
+  pointer-events:none;
+}
+.damagePop.bb{
+  font-size:42px;
+  color:#ff1744 !important;
+  text-shadow:2px 2px 0 #000,0 0 14px #ff1744 !important;
+}
+.damagePop.special{
+  color:#c084fc;
+  text-shadow:2px 2px 0 #000,0 0 8px #e9d5ff,0 0 14px rgba(168,85,247,.7);
+}
+.damagePop.heal{
+  color:#34d399;
+  text-shadow:2px 2px 0 #000,0 0 8px #bbf7d0,0 0 14px rgba(34,197,94,.58);
+}
+@keyframes damagePop{
+  0%{opacity:0;transform:translateY(0) scale(.8)}
+  20%{opacity:1;transform:translateY(-12px) scale(1.15)}
+  100%{opacity:0;transform:translateY(-62px) scale(1)}
+}
+
+.hand{
+  position:absolute;
+  bottom:62px;
+  width:92px;
+  height:92px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  z-index:30;
+}
+.hand img{width:100%;height:100%;object-fit:contain}
+.playerHand{left:74px}
+.enemyHand{right:74px}
+.playerClash{animation:playerClash .6s forwards}
+.enemyClash{animation:enemyClash .6s forwards}
+@keyframes playerClash{
+  0%{left:74px;opacity:0;transform:scale(.8)}
+  100%{left:158px;opacity:1;transform:scale(1)}
+}
+@keyframes enemyClash{
+  0%{right:74px;opacity:0;transform:scale(.8)}
+  100%{right:158px;opacity:1;transform:scale(1)}
+}
+.break{animation:breakFall .75s forwards}
+@keyframes breakFall{
+  0%{opacity:1}
+  40%{transform:scale(1.25) rotate(12deg)}
+  100%{opacity:0;transform:translateY(80px) scale(.25) rotate(90deg)}
+}
+.winner{animation:winner .9s forwards}
+@keyframes winner{
+  0%,100%{opacity:1;filter:brightness(1.25);transform:scale(1.05)}
+  50%{filter:brightness(2);transform:scale(1.25)}
+}
+.drawGuard{animation:drawGuard .75s forwards}
+@keyframes drawGuard{
+  0%,100%{opacity:1;filter:brightness(1.1);transform:scale(1)}
+  40%{filter:brightness(1.8);transform:scale(1.14)}
+}
+
+.bbCutin{
+  position:absolute;
+  left:18px;
+  right:18px;
+  bottom:108px;
+  height:102px;
+  z-index:72;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  opacity:0;
+  animation:bbCutinIn .95s forwards;
+}
+@keyframes bbCutinIn{
+  0%{opacity:0;transform:translateX(-40px)}
+  12%{opacity:1;transform:translateX(0)}
+  78%{opacity:1;transform:translateX(0)}
+  100%{opacity:0;transform:translateX(30px)}
+}
+.bbPortrait{
+  width:92px;
+  height:92px;
+  flex:0 0 92px;
+  border:3px solid rgba(255,255,255,.85);
+  background:linear-gradient(135deg,#ddeeff,#5ec8ff);
+  box-shadow:0 0 12px rgba(94,200,255,.6);
+  overflow:hidden;
+}
+.bbPortrait img{width:100%;height:100%;object-fit:cover;object-position:center center;transform:scale(1.08)}
+.bbBanner{
+  position:relative;
+  height:56px;
+  flex:1;
+  margin-left:-8px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  padding:0 18px 0 24px;
+  color:#fff;
+  font-weight:bold;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,0) 28%),
+    linear-gradient(180deg,#1f365f,#0d1f45 55%,#08122b 100%);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 0 12px rgba(0,0,0,.45);
+  clip-path:polygon(0 0,100% 0,94% 100%,0 100%,5% 50%);
+}
+.bbBanner::after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.bbTextWrap{text-align:left;line-height:1.1;text-shadow:1px 1px 0 #000,0 0 10px rgba(255,255,255,.15)}
+.bbTitle{font-size:12px;color:#88e7ff;letter-spacing:.8px;margin-bottom:2px}
+.bbSkill{font-size:24px}
+
+.buttons{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:140px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+  padding:14px 18px;
+  z-index:50;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 18%,rgba(125,211,252,.22),transparent 42%),
+    radial-gradient(circle at 18% 64%,rgba(239,68,68,.14),transparent 28%),
+    radial-gradient(circle at 50% 70%,rgba(34,197,94,.12),transparent 30%),
+    radial-gradient(circle at 82% 64%,rgba(59,130,246,.14),transparent 28%),
+    linear-gradient(180deg,rgba(15,23,42,.96),#020617 72%);
+  border-top:1px solid rgba(180,220,255,.45);
+  box-shadow:
+    inset 0 10px 20px rgba(255,255,255,.05),
+    inset 0 -18px 28px rgba(0,0,0,.55),
+    0 -10px 22px rgba(0,0,0,.45);
+}
+.buttons.disabled{
+  filter:brightness(.55);
+  pointer-events:none;
+}
+.buttons.bbMode{
+  grid-template-columns:1fr;
+  padding:20px 36px;
+}
+.buttons button{
+  position:relative;
+  border:none;
+  color:white;
+  font-size:21px;
+  font-weight:bold;
+  background:none;
+  cursor:pointer;
+  z-index:2;
+}
+.buttons button:disabled{cursor:not-allowed}
+.buttons.bbMode button{
+  border-radius:28px;
+  font-size:27px;
+  background:
+    radial-gradient(circle at 50% 10%,rgba(255,255,255,.38),transparent 28%),
+    linear-gradient(135deg,#0f172a,#0ea5e9,#facc15,#ef4444);
+  animation:bbButton .9s infinite;
+  border:5px solid rgba(229,231,235,.9);
+  box-shadow:
+    inset 0 0 18px rgba(255,255,255,.22),
+    0 0 20px rgba(34,211,238,.45);
+}
+@keyframes bbButton{
+  50%{
+    filter:brightness(1.5);
+    box-shadow:
+      inset 0 0 20px rgba(255,255,255,.3),
+      0 0 28px #22e7ff;
+  }
+}
+
+.gemButton{
+  width:100%;
+  height:112px;
+  border-radius:50%;
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-position:center;
+  transition:transform .08s ease, filter .15s ease;
+  filter:
+    drop-shadow(0 5px 5px rgba(0,0,0,.45))
+    drop-shadow(0 0 8px rgba(255,255,255,.08));
+}
+.gemButton:active{
+  transform:scale(.92);
+  filter:
+    brightness(1.35)
+    drop-shadow(0 3px 4px rgba(0,0,0,.45))
+    drop-shadow(0 0 12px rgba(255,255,255,.25));
+}
+.btnRockImage{background-image:url("assets/ui/btn_rock.png")}
+.btnScissorsImage{background-image:url("assets/ui/btn_scissors.png")}
+.btnPaperImage{background-image:url("assets/ui/btn_paper.png")}
+
+.flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none;z-index:80}
+.flashOn{animation:flash .3s forwards}
+@keyframes flash{
+  40%{opacity:.55}
+  100%{opacity:0}
+}
+
+.finalBlowFocus{
+  left:50%!important;
+  right:auto!important;
+  top:112px!important;
+  z-index:130!important;
+  opacity:1!important;
+  filter:brightness(1.08)!important;
+  transform:translateX(-50%) scale(1.82);
+  animation:finalBlowFocus 2.65s cubic-bezier(.12,.72,.12,1) forwards!important;
+}
+.finalBlowFocus .floatBody{
+  animation:none!important;
+}
+.finalBlowFocus .crystal{
+  background:#ffffff!important;
+  box-shadow:
+    0 0 18px #fff,
+    0 0 38px rgba(250,204,21,.78),
+    0 0 72px rgba(34,223,255,.58)!important;
+}
+.finalBlowDim{
+  filter:brightness(.28) saturate(.55)!important;
+  opacity:.16!important;
+  transform:scale(.72)!important;
+}
+.finalBlowShock{
+  position:absolute;
+  inset:0;
+  z-index:119;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 34%,rgba(255,255,255,.34) 0%,rgba(250,204,21,.16) 16%,rgba(34,223,255,.08) 32%,rgba(2,6,23,.72) 68%,rgba(2,6,23,.92) 100%);
+  opacity:0;
+  animation:finalBlowShock 2.65s ease-out forwards;
+}
+.finalBlowLines{
+  position:absolute;
+  inset:0;
+  z-index:121;
+  pointer-events:none;
+  opacity:0;
+  background:
+    linear-gradient(116deg,transparent 0 42%,rgba(255,255,255,.22) 48%,transparent 54% 100%),
+    linear-gradient(64deg,transparent 0 44%,rgba(125,211,252,.16) 49%,transparent 55% 100%),
+    radial-gradient(circle at 50% 34%,transparent 0 16%,rgba(255,255,255,.12) 17%,transparent 22% 100%);
+  animation:finalBlowLines 2.3s ease-out forwards;
+}
+.finalBlowFreeze{
+  position:absolute;
+  inset:0;
+  z-index:122;
+  pointer-events:none;
+  background:rgba(255,255,255,.0);
+  animation:finalBlowFreeze .42s ease-out forwards;
+}
+@keyframes finalBlowFocus{
+  0%{transform:translateX(-50%) scale(1.02);filter:brightness(2.35)}
+  12%{transform:translateX(-50%) scale(1.02);filter:brightness(2.75)}
+  48%{transform:translateX(-50%) scale(1.68);filter:brightness(1.42)}
+  78%{transform:translateX(-50%) scale(1.94);filter:brightness(1.16)}
+  100%{transform:translateX(-50%) scale(1.18);filter:brightness(.9)}
+}
+@keyframes finalBlowShock{
+  0%{opacity:0;transform:scale(1)}
+  10%{opacity:.98;transform:scale(1)}
+  56%{opacity:.82;transform:scale(1.04)}
+  100%{opacity:0;transform:scale(1.08)}
+}
+@keyframes finalBlowLines{
+  0%{opacity:0;transform:scale(.86)}
+  18%{opacity:.78;transform:scale(1)}
+  70%{opacity:.48;transform:scale(1.12)}
+  100%{opacity:0;transform:scale(1.22)}
+}
+@keyframes finalBlowFreeze{
+  0%{opacity:0}
+  22%{opacity:.8;background:rgba(255,255,255,.72)}
+  100%{opacity:0;background:rgba(255,255,255,0)}
+}
+
+.resultOverlay{
+  position:absolute;
+  inset:0;
+  z-index:998;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(255,255,255,.16),transparent 32%),
+    linear-gradient(180deg,rgba(2,6,23,.18),rgba(2,6,23,.72));
+}
+.resultOverlay.show{
+  display:flex;
+  pointer-events:auto;
+  animation:resultBackdrop .18s ease-out forwards;
+}
+.resultTitle{
+  font-size:54px;
+  font-weight:1000;
+  letter-spacing:3px;
+  line-height:1;
+  color:#fff;
+  text-shadow:
+    3px 3px 0 #000,
+    0 0 10px #fff,
+    0 0 24px rgba(34,223,255,.88),
+    0 0 42px rgba(34,223,255,.48);
+  transform:scale(.3);
+  opacity:0;
+  animation:resultBang .55s cubic-bezier(.2,1.6,.25,1) forwards;
+}
+.resultOverlay.defeat .resultTitle{
+  color:#fecaca;
+  text-shadow:
+    3px 3px 0 #000,
+    0 0 10px #fff,
+    0 0 24px rgba(239,68,68,.9),
+    0 0 42px rgba(127,29,29,.62);
+}
+.resultSub{
+  margin-top:14px;
+  font-size:13px;
+  font-weight:bold;
+  color:#dbeafe;
+  letter-spacing:1px;
+  text-shadow:1px 1px 0 #000,0 0 8px rgba(255,255,255,.35);
+  opacity:0;
+  animation:resultSubIn .45s ease .35s forwards;
+}
+@keyframes resultBackdrop{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes resultBang{
+  0%{opacity:0;transform:scale(.32) rotate(-4deg)}
+  62%{opacity:1;transform:scale(1.18) rotate(1deg)}
+  100%{opacity:1;transform:scale(1) rotate(0deg)}
+}
+@keyframes resultSubIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.statusEffect{
+  position:absolute;
+  width:112px;
+  height:128px;
+  transform:translate(-50%,-50%);
+  z-index:92;
+  pointer-events:none;
+}
+.statusSquare{
+  position:absolute;
+  width:18px;
+  height:18px;
+  border:2px solid currentColor;
+  box-shadow:0 0 8px currentColor, inset 0 0 5px currentColor;
+  opacity:0;
+}
+.statusEffect.buff{
+  color:#fb7185;
+  filter:drop-shadow(0 0 8px rgba(251,113,133,.8));
+}
+.statusEffect.debuff{
+  color:#38bdf8;
+  filter:drop-shadow(0 0 8px rgba(56,189,248,.78));
+}
+.statusEffect.buff .statusSquare{
+  animation:buffSquareRise .82s ease-out forwards;
+}
+.statusEffect.debuff .statusSquare{
+  animation:debuffSquareFall .82s ease-out forwards;
+}
+.statusSquare.s1{left:18px;top:72px;animation-delay:0ms}
+.statusSquare.s2{left:48px;top:54px;animation-delay:65ms}
+.statusSquare.s3{left:76px;top:76px;animation-delay:125ms}
+.statusSquare.s4{left:34px;top:92px;animation-delay:185ms}
+.statusSquare.s5{left:66px;top:100px;animation-delay:245ms}
+@keyframes buffSquareRise{
+  0%{opacity:0;transform:translateY(20px) scale(.48) rotate(0deg)}
+  28%{opacity:1}
+  100%{opacity:0;transform:translateY(-58px) scale(1.1) rotate(96deg)}
+}
+@keyframes debuffSquareFall{
+  0%{opacity:0;transform:translateY(-42px) scale(1.08) rotate(96deg)}
+  28%{opacity:1}
+  100%{opacity:0;transform:translateY(38px) scale(.5) rotate(0deg)}
+}
+.healEffect{
+  position:absolute;
+  width:124px;
+  height:124px;
+  transform:translate(-50%,-50%);
+  z-index:93;
+  pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(187,247,208,.7),rgba(34,197,94,.25) 38%,transparent 70%);
+  animation:healGlow .92s ease-out forwards;
+}
+.healEffect::before,
+.healEffect::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  background:#dcfce7;
+  box-shadow:0 0 10px #bbf7d0,0 0 22px #22c55e;
+  border-radius:999px;
+}
+.healEffect::before{width:72px;height:16px}
+.healEffect::after{width:16px;height:72px}
+.healSpark{
+  position:absolute;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#86efac;
+  box-shadow:0 0 8px #bbf7d0;
+  opacity:0;
+  animation:healSparkFly .9s ease-out forwards;
+}
+.healSpark.h1{left:22px;top:28px;--hx:-18px;--hy:-28px;animation-delay:40ms}
+.healSpark.h2{left:92px;top:30px;--hx:20px;--hy:-24px;animation-delay:95ms}
+.healSpark.h3{left:28px;top:88px;--hx:-24px;--hy:18px;animation-delay:150ms}
+.healSpark.h4{left:88px;top:90px;--hx:22px;--hy:20px;animation-delay:205ms}
+@keyframes healGlow{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-12deg)}
+  24%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(0deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.32) rotate(10deg)}
+}
+@keyframes healSparkFly{
+  0%{opacity:0;transform:translate(0,0) scale(.5)}
+  24%{opacity:1}
+  100%{opacity:0;transform:translate(var(--hx),var(--hy)) scale(.25)}
+}
+
+
+
+.defeatBreakEffect{
+  position:absolute;
+  width:118px;
+  height:118px;
+  transform:translate(-50%,-50%);
+  z-index:136;
+  pointer-events:none;
+  opacity:0;
+  animation:defeatBreakWrap 1.05s ease-out forwards;
+}
+.defeatBreakEffect::before{
+  content:"";
+  position:absolute;
+  inset:14px;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:
+    linear-gradient(118deg,transparent 0 45%,rgba(255,255,255,.95) 46% 49%,transparent 50% 100%),
+    linear-gradient(62deg,transparent 0 39%,rgba(255,255,255,.72) 40% 43%,transparent 44% 100%),
+    linear-gradient(154deg,transparent 0 52%,rgba(125,211,252,.62) 53% 55%,transparent 56% 100%);
+  filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(125,211,252,.45));
+  opacity:0;
+  animation:defeatCrackFlash .88s ease-out forwards;
+}
+.defeatBreakEffect::after{
+  content:"";
+  position:absolute;
+  inset:6px;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 0 18px rgba(255,255,255,.45),0 0 28px rgba(125,211,252,.28);
+  opacity:0;
+  animation:defeatBreakRing .82s ease-out forwards;
+}
+.defeatShard{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:10px;
+  height:16px;
+  clip-path:polygon(50% 0,100% 34%,74% 100%,18% 78%,0 30%);
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(125,211,252,.45));
+  box-shadow:0 0 7px rgba(255,255,255,.65);
+  opacity:0;
+  animation:defeatShardFly .78s ease-out forwards;
+}
+.defeatShard.s1{--sx:-42px;--sy:-28px;animation-delay:80ms}
+.defeatShard.s2{--sx:38px;--sy:-34px;animation-delay:110ms}
+.defeatShard.s3{--sx:-30px;--sy:30px;animation-delay:145ms}
+.defeatShard.s4{--sx:44px;--sy:24px;animation-delay:175ms}
+.defeatShard.s5{--sx:2px;--sy:-54px;animation-delay:205ms}
+.sprite.breaking{
+  animation:defeatUnitShake .62s ease-out both!important;
+}
+.sprite.breaking .crystal{
+  background:#fff!important;
+  box-shadow:0 0 18px rgba(255,255,255,.92),0 0 34px rgba(125,211,252,.42)!important;
+}
+.sprite.breaking .crystalInner img{
+  animation:defeatImageFlicker .72s ease-out both;
+}
+@keyframes defeatUnitShake{
+  0%{transform:translate(0,0) scale(var(--breakScale,1)) rotate(0deg)}
+  12%{transform:translate(-7px,2px) scale(var(--breakScale,1)) rotate(-3deg)}
+  24%{transform:translate(8px,-3px) scale(var(--breakScale,1)) rotate(3deg)}
+  38%{transform:translate(-5px,4px) scale(var(--breakScale,1)) rotate(-2deg)}
+  54%{transform:translate(4px,-2px) scale(var(--breakScale,1)) rotate(1deg)}
+  100%{transform:translate(0,0) scale(var(--breakScale,1)) rotate(0deg)}
+}
+@keyframes defeatImageFlicker{
+  0%{filter:brightness(1.9) contrast(1.05)}
+  28%{filter:brightness(2.8) contrast(1.3)}
+  64%{filter:brightness(.72) saturate(.55) contrast(1.08)}
+  100%{filter:grayscale(1) brightness(.78) saturate(.35)}
+}
+@keyframes defeatBreakWrap{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}
+}
+@keyframes defeatCrackFlash{
+  0%{opacity:0;transform:scale(.68)}
+  22%{opacity:1;transform:scale(1.03)}
+  58%{opacity:.88;transform:scale(1.06)}
+  100%{opacity:0;transform:scale(1.12)}
+}
+@keyframes defeatBreakRing{
+  0%{opacity:0;transform:scale(.72)}
+  30%{opacity:.9;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.42)}
+}
+@keyframes defeatShardFly{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(0deg)}
+  22%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.85) rotate(190deg)}
+}
+
+.beastTransformAura{
+  position:absolute;
+  width:132px;
+  height:132px;
+  transform:translate(-50%,-50%);
+  z-index:118;
+  pointer-events:none;
+  border-radius:50%;
+  background:
+    radial-gradient(circle,rgba(168,85,247,.68) 0%,rgba(88,28,135,.34) 34%,rgba(15,23,42,0) 72%);
+  opacity:0;
+  animation:beastAuraPulse .95s ease-out forwards;
+}
+.beastTransformAura::before{
+  content:"";
+  position:absolute;
+  inset:16px;
+  border-radius:50%;
+  border:2px solid rgba(216,180,254,.78);
+  box-shadow:0 0 14px rgba(168,85,247,.82),0 0 28px rgba(88,28,135,.62);
+  animation:beastAuraRing .95s ease-out forwards;
+}
+.beastTransformAura::after{
+  content:"";
+  position:absolute;
+  inset:28px;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:
+    linear-gradient(135deg,transparent 0 42%,rgba(255,255,255,.75) 44% 48%,transparent 50% 100%),
+    linear-gradient(45deg,transparent 0 46%,rgba(124,58,237,.9) 48% 51%,transparent 53% 100%);
+  opacity:0;
+  animation:beastCrack .72s ease-out .18s forwards;
+}
+.sprite.beastTransforming .floatBody{
+  animation:none!important;
+}
+.sprite.beastTransforming .crystal{
+  background:#2e1065!important;
+  box-shadow:
+    0 0 14px rgba(216,180,254,.95),
+    0 0 30px rgba(168,85,247,.8),
+    0 0 48px rgba(76,29,149,.68)!important;
+  animation:beastCrystalPulse .92s cubic-bezier(.22,.8,.18,1) forwards!important;
+}
+.sprite.beastTransforming .crystalInner img{
+  animation:beastImagePulse .92s ease-out forwards!important;
+}
+.sprite.beastTransformDone .crystal{
+  animation:beastTransformDone .36s ease-out forwards!important;
+}
+@keyframes beastAuraPulse{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.62)}
+  18%{opacity:.86;transform:translate(-50%,-50%) scale(.94)}
+  44%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.38)}
+}
+@keyframes beastAuraRing{
+  0%{opacity:0;transform:scale(.7)}
+  30%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.55)}
+}
+@keyframes beastCrack{
+  0%{opacity:0;transform:scale(.82) rotate(0deg)}
+  35%{opacity:1;transform:scale(1.06) rotate(5deg)}
+  100%{opacity:0;transform:scale(1.22) rotate(12deg)}
+}
+@keyframes beastCrystalPulse{
+  0%{transform:scale(1);filter:brightness(1)}
+  18%{transform:scale(1.12);filter:brightness(1.55) saturate(1.3)}
+  34%{transform:scale(.94);filter:brightness(.72) saturate(1.6)}
+  56%{transform:scale(1.2);filter:brightness(2.05) saturate(1.8)}
+  72%{transform:scale(.98);filter:brightness(.82) saturate(1.4)}
+  100%{transform:scale(1.06);filter:brightness(1.35) saturate(1.25)}
+}
+@keyframes beastImagePulse{
+  0%{filter:brightness(1) saturate(1)}
+  28%{filter:brightness(.72) saturate(1.7) hue-rotate(18deg)}
+  58%{filter:brightness(2.2) saturate(2) hue-rotate(36deg)}
+  100%{filter:brightness(1.08) saturate(1.1)}
+}
+@keyframes beastTransformDone{
+  0%{filter:brightness(2);transform:scale(1.12)}
+  100%{filter:brightness(1);transform:scale(1)}
+}
+
+.battleMiniIcons{
+  position:absolute;
+  left:72px;
+  top:58px;
+  min-width:42px;
+  z-index:24;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:3px;
+  pointer-events:none;
+}
+.battleBuffIcons,
+.battleStackIcons{
+  display:flex;
+  justify-content:flex-end;
+  gap:2px;
+  flex-wrap:wrap;
+  max-width:64px;
+}
+.battleMiniIcons .statusMark{
+  flex:0 0 auto;
+}
+.sprite.dead .battleMiniIcons{
+  opacity:0;
+}
+
+.battleFade{
+  position:absolute;
+  inset:0;
+  background:#000;
+  opacity:1;
+  pointer-events:none;
+  z-index:999;
+  transition:opacity 1.1s ease;
+}
+.battleFade.hide{
+  opacity:0;
+}
+
+.log{display:none}
+</style>
+</head>
+<body>
+
+<div class="gameShell" id="gameShell">
+  <div class="game">
+  <div class="battlefield">
+    <div class="statusArea">
+      <div class="statusCol player" id="playerStatus"></div>
+      <div class="statusCol enemy" id="enemyStatus"></div>
+    </div>
+
+    <div class="bbArea hidden" id="bbArea">
+      <div class="bbLeft" id="playerBB"></div>
+      <div class="bbRight" id="enemyBB"></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div id="crystals"></div>
+      <div id="turnInfo" class="turnText">BATTLE START</div>
+      <div id="playerHand" class="hand playerHand"></div>
+      <div id="enemyHand" class="hand enemyHand"></div>
+    </div>
+
+    <div class="detailPanel" id="detailPanel">
+      <div class="detailTitle" id="detailTitle"></div>
+      <div class="detailBody" id="detailBody"></div>
+    </div>
+
+    <div class="buttons" id="buttons"></div>
+    <div id="flash" class="flash"></div>
+    <div id="log" class="log"></div>
+    <div id="battleFade" class="battleFade"></div>
+    <div id="resultOverlay" class="resultOverlay">
+      <div id="resultTitle" class="resultTitle"></div>
+      <div class="resultSub">クリック / タップで難易度選択へ</div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script src="js/characters.js"></script>
+<script src="js/party_state.js"></script>
+<script src="js/game_sounds.js"></script>
+<script src="js/game_bgm.js"></script>
+<script src="js/battle_animations.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const difficulty=params.get("difficulty")||"easy";
+
+function applyBattleBackground(){
+  const bg = (difficulty === "hard" || difficulty === "hard2")
+    ? 'url("assets/ui/background_4.jpg")'
+    : 'url("assets/ui/background_3.jpg")';
+  document.documentElement.style.setProperty("--battle-bg-image", bg);
+}
+applyBattleBackground();
+
+const playerStatusEl=document.getElementById("playerStatus");
+const enemyStatusEl=document.getElementById("enemyStatus");
+const bbArea=document.getElementById("bbArea");
+const playerBB=document.getElementById("playerBB");
+const enemyBB=document.getElementById("enemyBB");
+const stage=document.getElementById("stage");
+const crystalsEl=document.getElementById("crystals");
+const turnInfo=document.getElementById("turnInfo");
+const playerHand=document.getElementById("playerHand");
+const enemyHand=document.getElementById("enemyHand");
+const buttons=document.getElementById("buttons");
+const flash=document.getElementById("flash");
+const battleFade=document.getElementById("battleFade");
+const detailPanel=document.getElementById("detailPanel");
+const detailTitle=document.getElementById("detailTitle");
+const detailBody=document.getElementById("detailBody");
+const resultOverlay=document.getElementById("resultOverlay");
+const resultTitle=document.getElementById("resultTitle");
+const gameShell=document.getElementById("gameShell");
+
+function applyMiniAppViewport(){
+  const baseW=430;
+  const baseH=932;
+  const minScale=0.82;
+  const fitScale=Math.min(1, window.innerWidth/baseW, window.innerHeight/baseH);
+  const scale=Math.max(minScale, fitScale);
+
+  document.documentElement.style.setProperty("--bfk-scale", scale);
+
+  if(gameShell){
+    gameShell.style.width=(baseW*scale)+"px";
+    gameShell.style.height=(baseH*scale)+"px";
+  }
+
+  document.body.classList.toggle("bfkCenterY", window.innerHeight >= baseH*scale);
+}
+
+window.addEventListener("resize", applyMiniAppViewport);
+window.addEventListener("orientationchange", applyMiniAppViewport);
+applyMiniAppViewport();
+
+let playerTeam=[],enemyTeam=[],currentUnit=null,currentTarget=null;
+let gameStarted=false,waitingInput=false,animating=false;
+let gameEnded=false;
+let finalBlowPlaying=false;
+let queuedUnitVisualEffects=[];
+let pendingEnemyAttack=null;
+let crystalsInitialized=false;
+let extraTurnUnit=null;
+let longPressTimer=null;
+let longPressActivated=false;
+
+let bbState={
+  player:{hand:null,count:0,ready:false},
+  enemy:{hand:null,count:0,ready:false}
+};
+
+const handImg={
+  rock:"assets/ui/btn_rock.png",
+  scissors:"assets/ui/btn_scissors.png",
+  paper:"assets/ui/btn_paper.png"
+};
+
+const handLabel={
+  rock:"グー",
+  scissors:"チョキ",
+  paper:"パー"
+};
+
+const RPS_WIN={
+  rock:"scissors",
+  scissors:"paper",
+  paper:"rock"
+};
+
+function playSE(key){
+  if(window.BFK_SOUNDS){
+    BFK_SOUNDS.play(key);
+  }
+}
+
+function playBreakSE(){
+  if(window.BFK_SOUNDS && BFK_SOUNDS.files && BFK_SOUNDS.files.break){
+    BFK_SOUNDS.play("break");
+    return;
+  }
+
+  const audio=new Audio("assets/se/break.mp3");
+  audio.volume=0.82;
+  audio.play().catch(()=>{});
+}
+
+function wait(ms){
+  return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function getDifficultyRate(){
+  if(difficulty==="easy")return .82;
+  return 1.0;
+}
+
+function shuffleArray(list){
+  const arr=list.slice();
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function sampleUnique(list,count){
+  return shuffleArray(list).slice(0,count);
+}
+
+function getNftCharacterIds(){
+  if(typeof getAllCharacters!=="function")return [];
+  return getAllCharacters()
+    .filter(character=>character && character.unlock && character.unlock.type==="nft")
+    .map(character=>character.id);
+}
+
+function getEnemyIdsForDifficulty(){
+  const sixHeroes=["vargas","serena","lancel","ezel","atro","magress"];
+
+  if(difficulty==="easy"){
+    return sampleUnique(sixHeroes,3);
+  }
+
+  if(difficulty==="hard"){
+    const nftIds=getNftCharacterIds();
+    const picked=sampleUnique(nftIds,2);
+    while(picked.length<2){
+      const fallback=sampleUnique(sixHeroes.filter(id=>!picked.includes(id)),1)[0];
+      if(!fallback)break;
+      picked.push(fallback);
+    }
+    return ["amethyst",...picked].slice(0,3);
+  }
+
+  if(difficulty==="hard2"){
+    const nftIds=getNftCharacterIds().filter(id=>id!=="dia_2");
+    const picked=sampleUnique(nftIds,2);
+    while(picked.length<2){
+      const fallback=sampleUnique(sixHeroes.filter(id=>!picked.includes(id)),1)[0];
+      if(!fallback)break;
+      picked.push(fallback);
+    }
+    return ["dia_2",...picked].slice(0,3);
+  }
+
+  return ["onyx","dia","emerald"];
+}
+
+function getDifficultyName(){
+  if(difficulty==="easy")return "初級";
+  if(difficulty==="hard")return "上級";
+  if(difficulty==="hard2")return "上級2";
+  return "中級";
+}
+
+function getBattleBgmKey(){
+  if(difficulty==="easy")return "battle_1";
+  if(difficulty==="normal")return "battle_2";
+  if(difficulty==="hard" || difficulty==="hard2")return "battle_3";
+  return "battle_1";
+}
+
+function startBattleIntro(){
+  if(window.BFK_BGM){
+    BFK_BGM.play(getBattleBgmKey(),{
+      fadeIn:true,
+      fadeTime:1400
+    });
+  }
+
+  requestAnimationFrame(()=>{
+    battleFade.classList.add("hide");
+  });
+
+  setTimeout(()=>{
+    if(battleFade){
+      battleFade.style.display="none";
+    }
+  },1300);
+}
+
+function getAttrColor(attr){
+  const map={
+    fire:"#ef4444",
+    tree:"#22c55e",
+    thunder:"#facc15",
+    water:"#38bdf8",
+    light:"#f8fafc",
+    dark:"#7c3aed"
+  };
+  return map[attr]||"#00ff36";
+}
+
+function escapeHtml(text){
+  return String(text || "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function textToHtml(text){
+  return escapeHtml(text).replace(/\n/g,"<br>");
+}
+
+function getStatusMarksHtml(unit){
+  if(!unit.buffs || unit.buffs.length===0)return "";
+
+  return unit.buffs.map(buff=>{
+    const isDebuff=buff.type.includes("_down");
+    const tone=isDebuff?"debuff":"buff";
+
+    let mark="★";
+
+    if(buff.type.includes("atk"))mark="⚔";
+    if(buff.type.includes("def"))mark="盾";
+    if(buff.type.includes("spd"))mark="羽";
+    if(buff.type==="iron_wall")mark="壁";
+
+    return `
+      <div class="statusMark ${tone}" title="${buff.type}">
+        ${mark}
+        <span class="statusTurn">${buff.duration}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+
+function getBattleBuffIcon(buff){
+  if(!buff || !buff.type)return "★";
+  if(buff.type.includes("atk"))return "⚔";
+  if(buff.type.includes("def"))return "盾";
+  if(buff.type.includes("spd"))return "羽";
+  if(buff.type==="iron_wall")return "壁";
+  return "★";
+}
+
+function getUnitStackInfo(unit){
+  if(!unit || !unit.alive)return null;
+
+  if(unit.characterId==="onyx"){
+    const value=Math.max(0,Math.min(5,unit.guardCount||0));
+    if(value<=0)return null;
+    return { name:"黒猫", value, max:5 };
+  }
+
+
+  if(unit.stacks){
+    const first=Object.values(unit.stacks).find(stack=>stack && Number(stack.value)>0);
+    if(first){
+      return {
+        name:first.name || "チャージ",
+        value:Number(first.value)||0,
+        max:first.max || 0
+      };
+    }
+  }
+
+  return null;
+}
+
+function getBattleMiniIconsHtml(unit){
+  const buffHtml=(unit.buffs||[]).map(buff=>{
+    const isDebuff=!!(buff.type && buff.type.includes("_down"));
+    const tone=isDebuff?"debuff":"buff";
+    const icon=getBattleBuffIcon(buff);
+    const count=Math.max(1,buff.duration||1);
+    return `<span class="statusMark ${tone}" title="${escapeHtml(buff.type)}">${icon}<span class="statusTurn">${count}</span></span>`;
+  }).join("");
+
+  const stack=getUnitStackInfo(unit);
+  const stackHtml=stack
+    ? `<span class="statusMark stack" title="${escapeHtml(stack.name)}">◆<span class="statusTurn">${stack.value}</span></span>`
+    : "";
+
+  if(!buffHtml && !stackHtml)return "";
+
+  return `
+    <div class="battleMiniIcons">
+      <div class="battleBuffIcons">${buffHtml}</div>
+      <div class="battleStackIcons">${stackHtml}</div>
+    </div>
+  `;
+}
+
+function showDetail(title,body){
+  detailTitle.textContent=title;
+  detailBody.innerHTML=textToHtml(body);
+  detailPanel.classList.add("show");
+}
+
+function hideDetail(){
+  detailPanel.classList.remove("show");
+}
+
+function startLongPress(callback){
+  clearLongPress();
+  longPressActivated=false;
+  longPressTimer=setTimeout(()=>{
+    longPressActivated=true;
+    callback();
+  },420);
+}
+
+function clearLongPress(){
+  if(longPressTimer){
+    clearTimeout(longPressTimer);
+    longPressTimer=null;
+  }
+  hideDetail();
+}
+
+function createUnitFromCharacter(characterId,side,index,rate=1){
+  const character=getCharacter(characterId);
+  const formId=character.hasForms?character.defaultForm:null;
+  const base=getCharacterBaseStats(character,formId);
+
+  const maxHp=Math.round(base.hp*rate);
+  const atk=Math.round(base.atk*rate);
+  const def=Math.round(base.def*rate);
+  const spd=Math.round(base.spd);
+
+  const unit={
+    id:side+"-"+index,
+    characterId,
+    character,
+    formId,
+    uniqueGroup:character.uniqueGroup,
+    name:character.name,
+    maxHp,
+    hp:maxHp,
+    displayHp:maxHp,
+    atk,
+    def,
+    spd,
+    baseSpd:spd,
+    side,
+    index,
+    img:getCharacterImage(character,formId),
+    gauge:0,
+    readyTick:null,
+    readyRoll:null,
+    alive:true,
+    buffs:[],
+    guardCount:0,
+    formChanging:false
+  };
+
+  const passive=getCharacterPassive(character,formId);
+  if(passive && passive.type==="battle_start_form_change" && passive.changeTo){
+    setUnitFormData(unit,passive.changeTo);
+  }
+
+  return unit;
+}
+
+function setUnitFormData(unit,formId){
+  if(!unit || !unit.character || !unit.character.hasForms)return;
+  const stats=getCharacterBaseStats(unit.character,formId);
+  if(!stats)return;
+  unit.formId=formId;
+  unit.atk=stats.atk;
+  unit.def=stats.def;
+  unit.spd=stats.spd;
+  unit.baseSpd=stats.spd;
+  unit.maxHp=stats.hp;
+  unit.hp=Math.min(unit.hp,unit.maxHp);
+  unit.displayHp=Math.min(unit.displayHp,unit.maxHp);
+  unit.img=getCharacterImage(unit.character,formId);
+}
+
+function startGame(){
+  gameStarted=true;
+  gameEnded=false;
+  waitingInput=false;
+  animating=false;
+  pendingEnemyAttack=null;
+  currentUnit=null;
+  currentTarget=null;
+  crystalsInitialized=false;
+  extraTurnUnit=null;
+  actionGaugeTick=0;
+
+  bbState={
+    player:{hand:null,count:0,ready:false},
+    enemy:{hand:null,count:0,ready:false}
+  };
+
+  bbArea.classList.remove("hidden");
+
+  const party=loadParty();
+
+  if(!Array.isArray(party)||party.length!==3||party.some(id=>!id)){
+    turnInfo.textContent="パーティ未編成";
+    buttons.innerHTML="";
+    buttons.classList.add("disabled");
+    alert("3体のパーティを編成してからバトルを開始してください。");
+    location.href="party.html";
+    return;
+  }
+
+  if(party.some(id=>typeof isCharacterUnlocked === "function" && !isCharacterUnlocked(id))){
+    turnInfo.textContent="未解放キャラが含まれています";
+    buttons.innerHTML="";
+    buttons.classList.add("disabled");
+    alert("パーティに未解放キャラが含まれています。編成を確認してください。");
+    location.href="party.html";
+    return;
+  }
+
+  playerTeam=party.map((id,index)=>createUnitFromCharacter(id,"player",index,1));
+
+  const rate=getDifficultyRate();
+  const enemyIds=getEnemyIdsForDifficulty();
+
+  enemyTeam=enemyIds.map((id,index)=>createUnitFromCharacter(id,"enemy",index,rate));
+
+  updateBBUI();
+  renderButtons();
+  render();
+  showBattleStart();
+}
+
+function showBattleStart(){
+  turnInfo.textContent="BATTLE START - "+getDifficultyName();
+
+  startBattleIntro();
+
+  flash.classList.add("flashOn");
+
+  setTimeout(()=>{
+    flash.className="flash";
+    advanceGaugeTurn();
+  },1100);
+}
+
+function getAllUnits(){
+  return [...playerTeam,...enemyTeam];
+}
+
+function getLivingUnits(){
+  return getAllUnits().filter(u=>u.alive);
+}
+
+function getTeamUnits(side){
+  return side==="player" ? playerTeam : enemyTeam;
+}
+
+function getOpponents(unit){
+  return unit.side==="player"
+    ? enemyTeam.filter(u=>u.alive)
+    : playerTeam.filter(u=>u.alive);
+}
+
+function getAllies(unit){
+  return unit.side==="player"
+    ? playerTeam.filter(u=>u.alive)
+    : enemyTeam.filter(u=>u.alive);
+}
+
+let actionGaugeTick=0;
+
+function markReadyIfNeeded(unit){
+  if(!unit || !unit.alive)return;
+
+  if(unit.gauge >= 100 && unit.readyTick == null){
+    unit.readyTick = actionGaugeTick;
+    unit.readyRoll = Math.random();
+  }
+}
+
+function clearReadyState(unit){
+  if(!unit)return;
+  unit.readyTick = null;
+  unit.readyRoll = null;
+}
+
+function setUnitGauge(unit,value){
+  if(!unit || !unit.alive)return;
+
+  const before = unit.gauge || 0;
+  unit.gauge = Math.max(0, Math.min(160, value));
+
+  if(unit.gauge < 100){
+    clearReadyState(unit);
+    return;
+  }
+
+  if(before < 100){
+    markReadyIfNeeded(unit);
+  }
+}
+
+function sortReadyUnitsByActionPriority(units){
+  units.forEach(markReadyIfNeeded);
+
+  return units
+    .map(unit=>({
+      unit,
+      readyTick:unit.readyTick ?? actionGaugeTick,
+      spd:getEffectiveStat(unit,"spd"),
+      hp:unit.hp,
+      roll:unit.readyRoll ?? Math.random()
+    }))
+    .sort((a,b)=>{
+      if(a.readyTick!==b.readyTick)return a.readyTick-b.readyTick;
+      if(a.spd!==b.spd)return a.spd-b.spd;
+      if(a.hp!==b.hp)return a.hp-b.hp;
+      return a.roll-b.roll;
+    })
+    .map(item=>item.unit);
+}
+
+function advanceGaugeTurn(){
+  if(checkGameEnd())return;
+
+  waitingInput=false;
+  currentTarget=null;
+  renderButtons();
+
+  let all=getLivingUnits();
+
+  const timer=setInterval(()=>{
+    if(checkGameEnd()){
+      clearInterval(timer);
+      return;
+    }
+
+    all=getLivingUnits();
+    actionGaugeTick++;
+
+    for(let u of all){
+      setUnitGauge(u,u.gauge+getGaugeIncreaseFromSpd(getEffectiveStat(u,"spd")));
+    }
+
+    renderStatus(playerStatusEl,playerTeam);
+    renderStatus(enemyStatusEl,enemyTeam);
+    updateCrystalStates();
+
+    let ready=sortReadyUnitsByActionPriority(all.filter(u=>u.gauge>=100));
+
+    if(ready.length>0){
+      clearInterval(timer);
+
+      currentUnit=ready[0];
+      clearReadyState(currentUnit);
+      currentUnit.gauge=100;
+      prepareTurn();
+    }
+  },120);
+}
+
+async function applyTurnStartPassive(unit){
+  if(!unit || !unit.alive)return false;
+
+  const passive=getCharacterPassive(unit.character,unit.formId);
+  if(!passive)return false;
+
+  let did=false;
+
+  if(passive.type==="self_buff_and_self_damage_on_turn_start" || passive.type==="self_buff_on_turn_start"){
+    if(passive.buff){
+      applyBuff(unit,passive.buff);
+      did=true;
+    }
+
+    if(passive.type==="self_buff_and_self_damage_on_turn_start" && passive.selfDamage){
+      await wait(120);
+      applySelfDamageData(unit,passive.selfDamage);
+      did=true;
+    }
+  }
+
+  return did;
+}
+
+async function prepareTurn(){
+  const enemies=getOpponents(currentUnit);
+  currentTarget=selectTargetByLowestGauge(enemies);
+
+  setCameraFocus(currentUnit,currentTarget);
+
+  const turnStartDid=await applyTurnStartPassive(currentUnit);
+  if(turnStartDid)await wait(160);
+
+  if(checkGameEnd())return;
+
+  renderStatus(playerStatusEl,playerTeam);
+  renderStatus(enemyStatusEl,enemyTeam);
+  updateCrystalStates();
+
+  if(currentUnit.side==="player"){
+    waitingInput=true;
+    turnInfo.textContent=bbState.player.ready?"BRAVE BURST":" "+currentUnit.name+"の攻撃";
+    renderButtons();
+  }else{
+    waitingInput=false;
+    renderButtons();
+    setTimeout(enemyAction,500);
+  }
+}
+
+function renderButtons(){
+  buttons.innerHTML="";
+
+  const canPress=gameStarted&&waitingInput&&!animating&&currentUnit;
+  buttons.classList.toggle("disabled",!canPress);
+
+  if(canPress&&currentUnit.side==="player"&&bbState.player.ready){
+    buttons.className="buttons bbMode";
+    const b=document.createElement("button");
+    b.textContent="BRAVE BURST";
+    b.disabled=!canPress;
+    b.onclick=()=>selectBB();
+    buttons.appendChild(b);
+    return;
+  }
+
+  buttons.className="buttons";
+  if(!canPress)buttons.classList.add("disabled");
+
+  [["rock","btnRockImage"],["scissors","btnScissorsImage"],["paper","btnPaperImage"]].forEach(data=>{
+    const hand=data[0];
+    const b=document.createElement("button");
+    b.disabled=!canPress;
+    b.innerHTML='<div class="gemButton '+data[1]+'"></div>';
+    b.onclick=()=>{
+      if(longPressActivated){
+        longPressActivated=false;
+        return;
+      }
+      selectHand(hand);
+    };
+
+    b.addEventListener("pointerdown",()=>{
+      if(!canPress || !currentUnit)return;
+      startLongPress(()=>{
+        const skill=getCurrentSkill(currentUnit,hand);
+        if(skill){
+          showDetail(skill.name,skill.description||"説明未設定");
+        }
+      });
+    });
+    b.addEventListener("pointerup",clearLongPress);
+    b.addEventListener("pointerleave",clearLongPress);
+    b.addEventListener("pointercancel",clearLongPress);
+
+    buttons.appendChild(b);
+  });
+}
+
+function selectBB(){
+  if(!gameStarted||!currentUnit||!waitingInput||animating||!bbState.player.ready)return;
+  waitingInput=false;
+  renderButtons();
+  executeBB(currentUnit,currentTarget);
+}
+
+function selectHand(hand){
+  if(!gameStarted||!currentUnit||!waitingInput||animating)return;
+
+  if(currentUnit.side==="player"){
+    waitingInput=false;
+    renderButtons();
+    executePlayerAttack(currentUnit,hand);
+  }else if(currentUnit.side==="enemy"&&pendingEnemyAttack){
+    waitingInput=false;
+    renderButtons();
+    resolveEnemyAttack(hand);
+  }
+}
+
+function enemyAction(){
+  if(bbState.enemy.ready){
+    turnInfo.textContent="BRAVE BURST";
+    setTimeout(()=>executeBB(currentUnit,currentTarget),500);
+    return;
+  }
+
+  const hands=["rock","scissors","paper"];
+  let attackHand=hands[Math.floor(Math.random()*hands.length)];
+
+  pendingEnemyAttack={attacker:currentUnit,attackHand,target:currentTarget};
+  waitingInput=true;
+  turnInfo.textContent=" "+currentUnit.name+"の攻撃  ガード選択";
+
+  renderButtons();
+  updateCrystalStates();
+}
+
+function executePlayerAttack(attacker,attackHand){
+  const target=currentTarget;
+  const guardHand=chooseEnemyGuard();
+  animateHands(attacker,target,attackHand,guardHand,"playerAttack",()=>{
+    resolveBattle(attacker,attackHand,target,guardHand);
+  });
+}
+
+function resolveEnemyAttack(guardHand){
+  const data=pendingEnemyAttack;
+  pendingEnemyAttack=null;
+  animateHands(data.attacker,data.target,data.attackHand,guardHand,"enemyAttack",()=>{
+    resolveBattle(data.attacker,data.attackHand,data.target,guardHand);
+  });
+}
+
+function chooseEnemyGuard(){
+  const hands=["rock","scissors","paper"];
+  return hands[Math.floor(Math.random()*hands.length)];
+}
+
+function judge(a,b){
+  if(a===b)return "draw";
+  if(RPS_WIN[a]===b)return "win";
+  return "lose";
+}
+
+function getRpsRate(result){
+  if(result==="win")return 1.0;
+  if(result==="draw")return 0.5;
+  return 0.1;
+}
+
+function getResultText(result){
+  if(result==="win")return "成功";
+  if(result==="draw")return "あいこ";
+  return "ガード";
+}
+
+function animateHands(attacker,target,attackHand,guardHand,mode,callback){
+  animating=true;
+  renderButtons();
+
+  playSE("attack_start");
+
+  const attackerSide=mode==="playerAttack"?"player":"enemy";
+  const result=judge(attackHand,guardHand);
+
+  const leftHand=mode==="playerAttack"?attackHand:guardHand;
+  const rightHand=mode==="playerAttack"?guardHand:attackHand;
+
+  playerHand.className="hand playerHand";
+  enemyHand.className="hand enemyHand";
+  playerHand.innerHTML='<img src="'+handImg[leftHand]+'">';
+  enemyHand.innerHTML='<img src="'+handImg[rightHand]+'">';
+
+  void playerHand.offsetWidth;
+  playerHand.classList.add("playerClash");
+  enemyHand.classList.add("enemyClash");
+
+  setTimeout(()=>{
+    animateUnitAttack(attacker);
+
+    if(result==="win"){
+      playSE("hit_success");
+
+      if(attackerSide==="player"){
+        playerHand.classList.add("winner");
+        enemyHand.classList.add("break");
+      }else{
+        enemyHand.classList.add("winner");
+        playerHand.classList.add("break");
+      }
+    }else if(result==="draw"){
+      playSE("hit_draw");
+
+      playerHand.classList.add("drawGuard");
+      enemyHand.classList.add("drawGuard");
+    }else{
+      playSE("guard");
+
+      showGuardEffect(target);
+      if(attackerSide==="player"){
+        enemyHand.classList.add("drawGuard");
+        playerHand.classList.add("break");
+      }else{
+        playerHand.classList.add("drawGuard");
+        enemyHand.classList.add("break");
+      }
+    }
+  },600);
+
+  setTimeout(()=>{
+    playerHand.className="hand playerHand";
+    enemyHand.className="hand enemyHand";
+    playerHand.innerHTML="";
+    enemyHand.innerHTML="";
+    animating=false;
+    callback();
+  },1450);
+}
+
+async function resolveBattle(attacker,attackHand,target,guardHand){
+  const result=judge(attackHand,guardHand);
+  turnInfo.textContent=handLabel[attackHand]+" / "+handLabel[guardHand]+" → "+getResultText(result);
+
+  const skill=getCurrentSkill(attacker,attackHand);
+
+  if(result==="lose"){
+    await triggerGuardSuccess(target);
+  }
+
+  await applySkill(attacker,skill,result,target);
+
+  attacker.lastAttackGuarded = result==="lose";
+
+  if(result==="win"){
+    updateConsecutive(attacker.side,attackHand);
+    triggerAttackSuccessPassive(attacker);
+  }else if(result==="lose"){
+    handleAttackFailureBB(attacker);
+  }
+
+  decreaseBuffTurns(attacker);
+  applyAfterActionPassive(attacker);
+
+  await finishAction(attacker,false);
+}
+
+function handleAttackFailureBB(attacker){
+  const passive=getCharacterPassive(attacker.character,attacker.formId);
+
+  if(passive && passive.type==="keep_bb_crystals_on_attack_fail"){
+    return;
+  }
+
+  resetBB(attacker.side);
+}
+
+function getCurrentSkill(unit,hand){
+  const skills=getCharacterSkills(unit.character,unit.formId);
+  return skills ? skills[hand] : null;
+}
+
+function getCurrentBB(unit){
+  return getCharacterBraveBurst(unit.character,unit.formId);
+}
+
+function getSkillTargets(attacker,skill,defaultTarget,result){
+  if(!skill)return defaultTarget?[defaultTarget]:[];
+
+  if(skill.targetRule==="enemy_all"){
+    return getOpponents(attacker);
+  }
+
+  if(skill.targetRule==="lowest_hp_enemy"){
+    if(result==="win"){
+      const enemies=getOpponents(attacker);
+      const target=enemies.slice().sort((a,b)=>a.hp-b.hp)[0];
+      return target?[target]:[];
+    }
+
+    return defaultTarget?[defaultTarget]:[];
+  }
+
+  return defaultTarget?[defaultTarget]:[];
+}
+
+function hasBuff(unit,buffType){
+  return !!(unit && Array.isArray(unit.buffs) && unit.buffs.some(buff=>buff.type===buffType));
+}
+
+function snapshotAttackStartState(unit){
+  if(!unit)return;
+  unit.attackStartBuffTypes = Array.isArray(unit.buffs)
+    ? unit.buffs.map(buff=>buff && buff.type).filter(Boolean)
+    : [];
+}
+
+function hasAttackStartBuff(unit,buffType){
+  return !!(unit && Array.isArray(unit.attackStartBuffTypes) && unit.attackStartBuffTypes.includes(buffType));
+}
+
+function checkBattleCondition(actor,condition){
+  if(!actor || !condition)return false;
+
+  if(condition.type==="self_has_buff"){
+    if(condition.conditionTiming==="attack_start" || condition.timingCheck==="attack_start"){
+      return hasAttackStartBuff(actor,condition.buffType);
+    }
+    return hasBuff(actor,condition.buffType);
+  }
+
+  if(condition.type==="self_hp_at_least"){
+    const percent=Number(condition.percent ?? condition.value ?? 0);
+    if(!Number.isFinite(percent))return false;
+    return actor.maxHp>0 && (actor.hp/actor.maxHp*100)>=percent;
+  }
+
+  if(condition.type==="last_attack_guarded"){
+    return !!actor.lastAttackGuarded;
+  }
+
+  return false;
+}
+
+function targetHasDebuff(target){
+  return !!(target && Array.isArray(target.buffs) && target.buffs.some(buff=>String(buff.type||"").includes("_down")));
+}
+
+function getSkillMultiplier(actor,data,target=null){
+  if(!data)return 0;
+
+  let multiplier=data.multiplier ?? 0;
+
+  const conditional=data.conditionalMultiplier;
+  if(conditional && checkBattleCondition(actor,conditional)){
+    multiplier=conditional.multiplier ?? multiplier;
+  }
+
+  const hpBonus=data.hpBasedMultiplierBonus;
+  if(hpBonus && hpBonus.type==="missing_hp" && actor && actor.maxHp>0){
+    const missingRate=Math.max(0,Math.min(1,1-(actor.hp/actor.maxHp)));
+
+    if(hpBonus.maxBonusMultiplier !== undefined){
+      const maxBonusMultiplier=Number(hpBonus.maxBonusMultiplier || 0);
+      multiplier=multiplier+(missingRate*maxBonusMultiplier);
+    }else{
+      const maxBonusRate=Number(hpBonus.maxBonusRate || 0);
+      multiplier=multiplier*(1+(missingRate*maxBonusRate));
+    }
+  }
+
+  const targetBonus=data.targetConditionalMultiplier;
+  if(targetBonus && targetBonus.type==="target_has_debuff" && targetHasDebuff(target)){
+    multiplier=multiplier*(1+Number(targetBonus.bonusRate || 0));
+  }
+
+  return multiplier;
+}
+
+function applyConditionalBuffs(actor,data,result,timing){
+  if(!actor || !data || !shouldApplyAdditionalEffect(result))return false;
+
+  let did=false;
+
+  getDataArray(data.conditionalBuff).forEach(rule=>{
+    if(!rule)return;
+    const effectTiming=rule.timing || "before_attack";
+    if(effectTiming!==timing)return;
+    if(!checkBattleCondition(actor,rule))return;
+
+    const buffs=getDataArray(rule.buff || rule.buffs);
+    buffs.forEach(buff=>{
+      if(buff){
+        applyBuff(actor,buff);
+        did=true;
+      }
+    });
+  });
+
+  return did;
+}
+
+function shouldApplyAdditionalEffect(result){
+  return result==="win";
+}
+
+function isSelfOrAllyDrawback(effect){
+  if(!effect)return false;
+  const target=effect.target || "self";
+  const type=effect.type || "";
+  if(effect.drawback===true)return true;
+  if(target==="self" && type.includes("_down"))return true;
+  if(target==="ally_all" && type.includes("_down"))return true;
+  return false;
+}
+
+function shouldApplyEffectByResult(effect,result){
+  if(isSelfOrAllyDrawback(effect))return true;
+  return shouldApplyAdditionalEffect(result);
+}
+
+function shouldApplySelfCostByResult(selfDamage,result){
+  return !!selfDamage;
+}
+
+function getDataArray(value){
+  if(!value)return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+function applyHealData(actor,healData){
+  if(!actor || !healData)return;
+
+  const targetRule=healData.target || "self";
+  const targets=targetRule==="ally_all" ? getAllies(actor) : [actor];
+
+  targets.forEach(target=>{
+    if(!target || !target.alive)return;
+
+    let amount=healData.value || 0;
+    if(healData.valueType==="max_hp_percent"){
+      amount=Math.floor(target.maxHp*(healData.value || 0)/100);
+    }
+    if(healData.valueType==="current_hp_percent"){
+      amount=Math.floor(target.hp*(healData.value || 0)/100);
+    }
+    if(healData.valueType==="full" || healData.value>=100 && healData.valueType==="max_hp_percent"){
+      amount=target.maxHp-target.hp;
+    }
+
+    if(amount>0)healUnit(target,amount);
+  });
+}
+
+function applySelfDamageData(actor,selfDamageData){
+  if(!actor || !selfDamageData || !actor.alive)return;
+
+  if(selfDamageData.valueType==="dealt_damage_percent")return;
+
+  let damage=selfDamageData.value || 0;
+  if(selfDamageData.valueType==="max_hp_percent"){
+    damage=Math.floor(actor.maxHp*(selfDamageData.value || 0)/100);
+  }
+  if(selfDamageData.valueType==="current_hp_percent"){
+    damage=Math.floor(actor.hp*(selfDamageData.value || 0)/100);
+  }
+
+  if(damage>0)applyFixedDamage(actor,damage,false,{damageType:selfDamageData.damageType || "special"});
+}
+
+function applySelfDamageFromTotalDamage(actor,selfDamageData,totalDamage){
+  if(!actor || !actor.alive || !selfDamageData || totalDamage<=0)return;
+  if(selfDamageData.valueType!=="dealt_damage_percent")return;
+
+  const damage=Math.floor(totalDamage*((selfDamageData.value || 0)/100));
+  if(damage>0)applyFixedDamage(actor,damage,false,{damageType:"special"});
+}
+
+function applyBeforeAttackEffects(actor,data,result){
+  if(!actor || !data)return false;
+
+  let did=false;
+
+  getDataArray(data.buff).forEach(buff=>{
+    if(buff && (buff.timing || "before_attack")==="before_attack" && shouldApplyEffectByResult(buff,result)){
+      applyBuff(actor,buff);
+      did=true;
+    }
+  });
+
+  getDataArray(data.buffs).forEach(buff=>{
+    if(buff && (buff.timing || "before_attack")==="before_attack" && shouldApplyEffectByResult(buff,result)){
+      applyBuff(actor,buff);
+      did=true;
+    }
+  });
+
+  getDataArray(data.heal).forEach(heal=>{
+    if(heal && heal.timing==="before_attack" && shouldApplyAdditionalEffect(result)){
+      applyHealData(actor,heal);
+      did=true;
+    }
+  });
+
+  if(applyConditionalBuffs(actor,data,result,"before_attack")){
+    did=true;
+  }
+
+  getDataArray(data.selfDamage || data.hpCost).forEach(selfDamage=>{
+    if(selfDamage && selfDamage.timing==="before_attack" && shouldApplySelfCostByResult(selfDamage,result)){
+      applySelfDamageData(actor,selfDamage);
+      did=true;
+    }
+  });
+
+  return did;
+}
+
+function applyAfterAttackEffects(actor,data,result){
+  if(!actor || !data)return;
+
+  getDataArray(data.debuff).forEach(debuff=>{
+    if(debuff && (debuff.timing || "after_attack")==="after_attack" && shouldApplyEffectByResult(debuff,result)){
+      applyBuff(actor,debuff);
+    }
+  });
+
+  getDataArray(data.heal).forEach(heal=>{
+    if(heal && (heal.timing || "after_attack")==="after_attack" && shouldApplyAdditionalEffect(result)){
+      applyHealData(actor,heal);
+    }
+  });
+
+  getDataArray(data.selfDamage || data.hpCost).forEach(selfDamage=>{
+    if(selfDamage && selfDamage.valueType!=="dealt_damage_percent" && (selfDamage.timing || "after_attack")==="after_attack" && shouldApplySelfCostByResult(selfDamage,result)){
+      applySelfDamageData(actor,selfDamage);
+    }
+  });
+
+  if(applyConditionalBuffs(actor,data,result,"after_attack")){
+    // conditional after-attack buffs applied
+  }
+
+  if(data.gaugeUp && shouldApplyAdditionalEffect(result)){
+    setUnitGauge(actor,actor.gauge+data.gaugeUp);
+  }
+}
+
+async function applyConditionalBonusDamage(actor,data,result,targets,isBB){
+  if(!actor || !data || !data.conditionalBonus || !shouldApplyAdditionalEffect(result))return 0;
+
+  const bonus=data.conditionalBonus;
+  let ok=false;
+
+  if(bonus.type==="self_has_buff"){
+    if(bonus.conditionTiming==="attack_start" || bonus.timingCheck==="attack_start"){
+      ok=hasAttackStartBuff(actor,bonus.buffType);
+    }else{
+      ok=hasBuff(actor,bonus.buffType);
+    }
+  }
+
+  if(!ok)return 0;
+
+  let total=0;
+  for(const target of targets){
+    if(!target || !target.alive)continue;
+    const damageResult=await dealDamageStep(actor,target,bonus.multiplier || 0,1.0,"win",false,!!isBB,{animate:false,damageType:bonus.damageType || "special"});
+    total+=getDamageAmount(damageResult);
+  }
+
+  return total;
+}
+
+function triggerAttackSuccessPassive(actor){
+  if(!actor || !actor.alive)return;
+
+  const passive=getCharacterPassive(actor.character,actor.formId);
+  if(!passive)return;
+
+  if(passive.type==="self_buff_on_attack_success" && passive.buff){
+    applyBuff(actor,passive.buff);
+  }
+
+  if(passive.type==="self_heal_on_attack_success" && passive.heal){
+    applyHealData(actor,passive.heal);
+  }
+}
+
+async function applySkill(attacker,skill,result,defaultTarget){
+  if(!skill)return;
+
+  const canExtra=result==="win";
+  const rate=getRpsRate(result);
+
+  snapshotAttackStartState(attacker);
+
+  if(skill.type==="self_hp_cost_self_buff"){
+    const beforeDid=applyBeforeAttackEffects(attacker,skill,result);
+    if(beforeDid)await wait(140);
+    applyAfterAttackEffects(attacker,skill,result);
+    return;
+  }
+  if(skill.type==="all_enemy_current_hp_half"){
+    const targets=getSkillTargets(attacker,skill,defaultTarget,result);
+    if(result==="win"){
+      for(const t of targets){
+        if(!t || !t.alive)continue;
+        const damage=Math.floor(t.hp/2);
+        if(damage>0){
+          applyFixedDamage(t,damage,false,{damageType:"special"});
+          await wait(90);
+        }
+      }
+    }else{
+      targets.forEach(t=>showGuardEffect(t));
+    }
+    applyAfterAttackEffects(attacker,skill,result);
+    return;
+  }
+
+  if(skill.type==="self_hp_cost_fixed_damage"){
+    const targets=getSkillTargets(attacker,skill,defaultTarget,result);
+    const before=attacker.hp;
+    const beforeDid=applyBeforeAttackEffects(attacker,skill,result);
+    if(beforeDid)await wait(140);
+    const costDamage=Math.max(0,before-attacker.hp);
+    if(result==="win" && targets[0] && targets[0].alive && costDamage>0){
+      const fixedDamage=Math.floor(costDamage*((skill.damageRate || 0)/100));
+      applyFixedDamage(targets[0],fixedDamage,false,{damageType:skill.damageType || "special"});
+      await wait(180);
+    }else if(result!=="win"){
+      targets.forEach(t=>showGuardEffect(t));
+    }
+    applyAfterAttackEffects(attacker,skill,result);
+    return;
+  }
+
+
+  if(skill.type==="damage"||
+     skill.type==="damage_gauge_up"||
+     skill.type==="lowest_hp_damage"||
+     skill.type==="damage_self_buff"||
+     skill.type==="damage_party_buff"){
+
+    const beforeDid=applyBeforeAttackEffects(attacker,skill,result);
+    if(beforeDid)await wait(140);
+
+    const targets=getSkillTargets(attacker,skill,defaultTarget,result);
+    let totalDamage=0;
+
+    for(const t of targets){
+      const damageResult=await dealDamageStep(attacker,t,getSkillMultiplier(attacker,skill,t),rate,result,false,false,{animate:false});
+      totalDamage+=getDamageAmount(damageResult);
+    }
+
+    totalDamage+=await applyConditionalBonusDamage(attacker,skill,result,targets,false);
+
+    applyLifestealEffects(attacker,skill,totalDamage,result,"skill");
+    getDataArray(skill.selfDamage || skill.hpCost).forEach(selfDamage=>applySelfDamageFromTotalDamage(attacker,selfDamage,totalDamage));
+    applyAfterAttackEffects(attacker,skill,result);
+
+    return;
+  }
+
+  if(skill.type==="all_enemy_damage"||
+     skill.type==="all_enemy_damage_gauge_down"||
+     skill.type==="all_enemy_damage_self_heal"||
+     skill.type==="all_enemy_damage_leave_1_hp"){
+
+    const beforeDid=applyBeforeAttackEffects(attacker,skill,result);
+    if(beforeDid)await wait(140);
+
+    const targets=getSkillTargets(attacker,skill,defaultTarget,result);
+    const allAttackRate=result==="win"?rate:0;
+    let totalDamage=0;
+
+    for(const t of targets){
+      const damageResult=await dealDamageStep(attacker,t,getSkillMultiplier(attacker,skill,t),allAttackRate,result,!!skill.leaveHp,false,{animate:false,leaveHp:skill.leaveHp||0,isAllEnemy:true});
+      totalDamage+=getDamageAmount(damageResult);
+    }
+
+    totalDamage+=await applyConditionalBonusDamage(attacker,skill,result,targets,false);
+
+    applyLifestealEffects(attacker,skill,totalDamage,result,"skill");
+    getDataArray(skill.selfDamage || skill.hpCost).forEach(selfDamage=>applySelfDamageFromTotalDamage(attacker,selfDamage,totalDamage));
+
+    if(result!=="win"){
+      targets.forEach(t=>showGuardEffect(t));
+    }
+
+    if(canExtra && skill.gaugeDown){
+      targets.forEach(t=>setUnitGauge(t,t.gauge-skill.gaugeDown));
+    }
+
+    applyAfterAttackEffects(attacker,skill,result);
+
+    return;
+  }
+
+  if(skill.type==="double_damage_ally_all_hp_cost"){
+    const beforeDid=applyBeforeAttackEffects(attacker,skill,result);
+    if(beforeDid)await wait(140);
+
+    const targets=getSkillTargets(attacker,skill,defaultTarget,result);
+    const t=targets[0];
+    let totalDamage=0;
+
+    if(t){
+      const baseHits=skill.hits || 2;
+      const hits=result==="win" ? baseHits : 1;
+      for(let i=1;i<=hits;i++){
+        if(!t.alive || t.hp<=0)break;
+
+        const isFirstHit=i===1;
+        const damageResult=await dealDamageStep(attacker,t,getSkillMultiplier(attacker,skill,t),rate,result,false,false,{
+          animate:!isFirstHit,
+          before:isFirstHit?0:220,
+          after:isFirstHit?180:430,
+          playImpactSe:!isFirstHit
+        });
+        totalDamage+=getDamageAmount(damageResult);
+        await wait(160);
+      }
+    }
+
+    applyLifestealEffects(attacker,skill,totalDamage,result,"skill");
+
+    if(skill.allyHpCost){
+      getAllies(attacker).forEach(ally=>{
+        const cost=Math.floor(ally.maxHp*skill.allyHpCost.value/100);
+        applyFixedDamage(ally,cost,false,{
+          damageType:"special",
+          suppressPopup:!isUnitVisualEffectVisible(ally)
+        });
+      });
+    }
+
+    applyAfterAttackEffects(attacker,skill,result);
+
+    return;
+  }
+}
+
+function executeBB(attacker,target){
+  animating=true;
+  renderButtons();
+  turnInfo.textContent="BRAVE BURST";
+
+  playSE("bb_start");
+
+  const bb=getCurrentBB(attacker);
+
+  setCameraFocus(attacker,target);
+
+  showBBCutin(attacker,bb,async ()=>{
+    if(!bb){
+      await finishAction(attacker,false);
+      animating=false;
+      return;
+    }
+
+    let bonusTurn=false;
+    let totalDamage=0;
+    if(bb.type==="ally_all_heal_by_atk"){
+      const amount=Math.floor(getEffectiveStat(attacker,"atk")*(bb.healMultiplier || 1));
+      getAllies(attacker).forEach(ally=>{
+        if(ally && ally.alive)healUnit(ally,amount);
+      });
+      resetBB(attacker.side);
+      decreaseBuffTurns(attacker);
+      applyAfterActionPassive(attacker);
+      await finishAction(attacker,false);
+      animating=false;
+      renderButtons();
+      return;
+    }
+
+
+    snapshotAttackStartState(attacker);
+
+    const beforeDid=applyBeforeAttackEffects(attacker,bb,"win");
+    if(beforeDid)await wait(180);
+
+    if(bb.type==="triple_attack_bonus_turn"){
+      for(let i=1;i<=bb.hits;i++){
+        if(!target||!target.alive||target.hp<=0)break;
+
+        const hitResult=await dealDamageStep(attacker,target,getSkillMultiplier(attacker,bb,target),1.0,"win",false,true,{animate:true,before:260,after:560,playImpactSe:true});
+        totalDamage+=getDamageAmount(hitResult);
+
+        if(hitResult && hitResult.killed && i<bb.bonusTurnOnKillBeforeHit){
+          bonusTurn=true;
+          break;
+        }
+
+        await wait(180);
+      }
+    }
+
+    if(bb.type==="damage" || bb.type==="damage_extra_turn_on_kill"){
+      if(target){
+        const damageResult=await dealDamageStep(attacker,target,getSkillMultiplier(attacker,bb,target),1.0,"win",false,true,{animate:false});
+        totalDamage+=getDamageAmount(damageResult);
+        if(bb.type==="damage_extra_turn_on_kill" && damageResult && damageResult.killed){
+          bonusTurn=true;
+        }
+        totalDamage+=await applyConditionalBonusDamage(attacker,bb,"win",target?[target]:[],true);
+      }
+    }
+
+    if(bb.type==="all_enemy_damage" || bb.type==="all_enemy_damage_party_buff"){
+      const targets=getOpponents(attacker);
+      for(const t of targets){
+        const damageResult=await dealDamageStep(attacker,t,getSkillMultiplier(attacker,bb,t),1.0,"win",false,true,{animate:false,isAllEnemy:true});
+        totalDamage+=getDamageAmount(damageResult);
+      }
+      totalDamage+=await applyConditionalBonusDamage(attacker,bb,"win",targets,true);
+    }
+
+    if(bb.type==="damage_cleanse_self_multi_buff"){
+      if(target){
+        const damageResult=await dealDamageStep(attacker,target,getSkillMultiplier(attacker,bb,target),1.0,"win",false,true,{animate:false});
+        totalDamage+=getDamageAmount(damageResult);
+      }
+      attacker.buffs=attacker.buffs.filter(b=>!(b.type.includes("_down")));
+    }
+
+    applyLifestealEffects(attacker,bb,totalDamage,"win","skill");
+    getDataArray(bb.selfDamage || bb.hpCost).forEach(selfDamage=>applySelfDamageFromTotalDamage(attacker,selfDamage,totalDamage));
+    applyAfterAttackEffects(attacker,bb,"win");
+
+    if(bb.type==="change_form"){
+      await changeForm(attacker,bb.changeTo);
+    }
+
+    if(bb.type==="set_all_hp_1"){
+      getAllUnits().forEach(u=>{
+        if(u.alive){
+          const before=u.hp;
+          u.hp=1;
+          showDamage(u,Math.max(0,before-1),true);
+          animateHp(u,before,1);
+        }
+      });
+    }
+
+    resetBB(attacker.side);
+    decreaseBuffTurns(attacker);
+    applyAfterActionPassive(attacker);
+
+    await finishAction(attacker,bonusTurn);
+    animating=false;
+    renderButtons();
+  });
+}
+
+function getDamageAmount(damageResult){
+  return damageResult && Number.isFinite(damageResult.damage) ? Math.max(0,damageResult.damage) : 0;
+}
+
+function normalizeLifestealRate(rate){
+  const value=Number(rate || 0);
+  if(!Number.isFinite(value) || value<=0)return 0;
+  return value>1 ? value/100 : value;
+}
+
+function getLifestealRateFromData(data){
+  if(!data)return 0;
+
+  const lifesteal=data.lifesteal || data.drain || data.absorb;
+  if(!lifesteal)return 0;
+
+  if(typeof lifesteal==="number")return normalizeLifestealRate(lifesteal);
+  return normalizeLifestealRate(lifesteal.rate ?? lifesteal.value ?? lifesteal.percent);
+}
+
+function getPassiveLifestealRate(unit){
+  const passive=getCharacterPassive(unit.character,unit.formId);
+  if(!passive)return 0;
+
+  if(passive.type==="lifesteal_on_damage"){
+    return normalizeLifestealRate(passive.rate ?? passive.value ?? passive.percent);
+  }
+
+  if(passive.lifesteal){
+    if(typeof passive.lifesteal==="number")return normalizeLifestealRate(passive.lifesteal);
+    return normalizeLifestealRate(passive.lifesteal.rate ?? passive.lifesteal.value ?? passive.lifesteal.percent);
+  }
+
+  return 0;
+}
+
+function applyLifestealEffects(attacker,skillOrBB,totalDamage,result,sourceType){
+  if(!attacker || !attacker.alive || totalDamage<=0)return;
+
+  let totalRate=0;
+
+  const skillRate=getLifestealRateFromData(skillOrBB);
+  if(skillRate>0 && result==="win"){
+    totalRate+=skillRate;
+  }
+
+  const passiveRate=getPassiveLifestealRate(attacker);
+  if(passiveRate>0){
+    totalRate+=passiveRate;
+  }
+
+  if(totalRate<=0)return;
+
+  const healAmount=Math.floor(totalDamage*totalRate);
+  if(healAmount>0){
+    healUnit(attacker,healAmount);
+  }
+}
+
+function playAttributeEffect(attacker,defender,isBB){
+  if(window.BFK_ANIMATIONS){
+    BFK_ANIMATIONS.playAttributeEffect({
+      stageEl:stage,
+      attribute:attacker.character.attribute,
+      targets:[defender],
+      getPos:getCrystalPos,
+      isBB:!!isBB
+    });
+  }
+}
+
+function calculateDamage(attacker,defender,multiplier,rpsRate,result,leaveOneHp,leaveHp=1){
+  if(!attacker||!defender||!defender.alive)return 0;
+
+  const atk=getEffectiveStat(attacker,"atk");
+  const def=getEffectiveStat(defender,"def");
+  const attrRate=getAttributeAdvantageRate(attacker.character.attribute,defender.character.attribute);
+  let damage=Math.floor(atk*multiplier*(100/(100+def))*attrRate*rpsRate);
+
+  const attackerPassive=getCharacterPassive(attacker.character,attacker.formId);
+
+  if(result==="lose"){
+    const defenderPassive=getCharacterPassive(defender.character,defender.formId);
+    const defenderGuardZero=
+      hasBuff(defender,"iron_wall") ||
+      (defenderPassive && defenderPassive.type==="guard_zero_damage_and_guarded_damage_bonus");
+
+    if(defenderGuardZero){
+      return 0;
+    }
+
+    if(attackerPassive&&attackerPassive.guardedDamageRate&&rpsRate>0){
+      damage=Math.floor(atk*multiplier*(100/(100+def))*attrRate*attackerPassive.guardedDamageRate);
+    }
+  }
+
+  if(attackerPassive && attackerPassive.type==="skill_damage_up_by_spd"){
+    const spdBonus=(getEffectiveStat(attacker,"spd")*(attackerPassive.value || 0))/100;
+    damage=Math.floor(damage*(1+spdBonus));
+  }
+
+  if(attackerPassive && attackerPassive.type==="damage_up_by_buff_count"){
+    const buffCount=(attacker.buffs||[]).filter(buff=>buff && !String(buff.type||"").includes("_down")).length;
+    const bonus=buffCount*((attackerPassive.value || 0)/100);
+    damage=Math.floor(damage*(1+bonus));
+  }
+
+  damage=Math.max(0,damage);
+
+  if(!leaveOneHp&&damage===0&&result!=="lose"&&rpsRate>0){
+    damage=1;
+  }
+
+  if(leaveOneHp){
+    damage=Math.min(damage,Math.max(0,defender.hp-leaveHp));
+  }
+
+  return damage;
+}
+
+function applyIncomingDamageModifiers(defender,damage,damageOptions={}){
+  if(!defender || damage<=0)return damage;
+
+  if(damageOptions.isAllEnemy){
+    const allies=getTeamUnits(defender.side).filter(u=>u && u.alive);
+    let reduction=0;
+
+    allies.forEach(ally=>{
+      const passive=getCharacterPassive(ally.character,ally.formId);
+      if(passive && passive.type==="ally_all_damage_reduce"){
+        reduction+=Number(passive.value || passive.rate || 0);
+      }
+    });
+
+    if(reduction>0){
+      damage=Math.floor(damage*Math.max(0,1-(reduction/100)));
+    }
+  }
+
+  return Math.max(0,damage);
+}
+
+async function dealDamageStep(attacker,defender,multiplier,rpsRate,result,leaveOneHp,isBB,options={}){
+  if(!attacker||!defender||!defender.alive)return null;
+
+  if(options.animate){
+    animateUnitAttack(attacker);
+  }
+
+  if(options.before){
+    await wait(options.before);
+  }
+
+  if(options.playImpactSe){
+    if(result==="lose"){
+      playSE("guard");
+    }else if(result==="draw"){
+      playSE("hit_draw");
+    }else{
+      playSE("hit_success");
+    }
+  }
+
+  const damageResult=dealDamage(
+    attacker,
+    defender,
+    multiplier,
+    rpsRate,
+    result,
+    leaveOneHp,
+    isBB,
+    options.leaveHp || 1,
+    options.damageType || "attack",
+    { isAllEnemy: !!options.isAllEnemy }
+  );
+
+  if(damageResult && damageResult.battleEndingKill){
+    clearQueuedUnitVisualEffects();
+    await playFinalBlowEffect(defender);
+    playDefeatBreakEffect(defender);
+    await wait(760);
+  }
+
+  if(options.after && !(damageResult && damageResult.battleEndingKill)){
+    await wait(options.after);
+  }
+
+  return damageResult;
+}
+
+function dealDamage(attacker,defender,multiplier,rpsRate,result,leaveOneHp,isBB,leaveHp=1,damageType="attack",damageOptions={}){
+  if(!attacker||!defender||!defender.alive)return null;
+
+  let damage=calculateDamage(attacker,defender,multiplier,rpsRate,result,leaveOneHp,leaveHp);
+  damage=applyIncomingDamageModifiers(defender,damage,damageOptions);
+  const willKill=damage>0 && damage>=defender.hp && !leaveOneHp;
+  const willBattleEndingKill=willKill && getTeamUnits(defender.side).filter(u=>u.alive).length===1;
+
+  if(damage>0){
+    playAttributeEffect(attacker,defender,isBB);
+  }
+
+  const resultData=applyFixedDamage(defender,damage,isBB,{
+    suppressBreak:willBattleEndingKill,
+    damageType
+  });
+
+  if(resultData && resultData.damage>0 && damageType==="attack"){
+    applyReflectDamage(defender,attacker,resultData.damage);
+  }
+
+  const battleEndingKill=!!(resultData && resultData.killed && willBattleEndingKill);
+
+  return {
+    damage,
+    defender,
+    killed:!!(resultData && resultData.killed),
+    battleEndingKill
+  };
+}
+
+function applyReflectDamage(defender,attacker,receivedDamage){
+  if(!defender || !attacker || !attacker.alive || receivedDamage<=0)return;
+
+  const passive=getCharacterPassive(defender.character,defender.formId);
+  if(!passive || passive.type!=="reflect_damage_taken")return;
+
+  const rate=normalizeLifestealRate(passive.rate ?? passive.value ?? passive.percent);
+  const reflectDamage=Math.floor(receivedDamage*rate);
+  if(reflectDamage<=0)return;
+
+  setTimeout(()=>{
+    if(attacker && attacker.alive){
+      applyFixedDamage(attacker,reflectDamage,false,{damageType:"special"});
+    }
+  },180);
+}
+
+function playDefeatBreakEffect(unit){
+  if(!unit)return;
+
+  const el=document.getElementById(getCrystalId(unit));
+  const pos=getEffectCenter(unit);
+
+  playBreakSE();
+
+  if(el){
+    el.classList.remove("breaking");
+
+    const currentTransform=getComputedStyle(el).transform;
+    if(currentTransform && currentTransform !== "none"){
+      el.style.setProperty("--breakScale","1");
+    }
+
+    void el.offsetWidth;
+    el.classList.add("breaking");
+    setTimeout(()=>{
+      el.classList.remove("breaking");
+    },760);
+  }
+
+  const effect=document.createElement("div");
+  effect.className="defeatBreakEffect";
+  effect.style.left=pos.x+"px";
+  effect.style.top=pos.y+"px";
+  effect.innerHTML=`
+    <span class="defeatShard s1"></span>
+    <span class="defeatShard s2"></span>
+    <span class="defeatShard s3"></span>
+    <span class="defeatShard s4"></span>
+    <span class="defeatShard s5"></span>
+  `;
+  stage.appendChild(effect);
+  setTimeout(()=>effect.remove(),1150);
+}
+
+function applyFixedDamage(unit,damage,isBB,options={}){
+  if(!unit||!unit.alive)return null;
+
+  const before=unit.hp;
+  unit.hp=Math.max(0,unit.hp-damage);
+
+  let killed=false;
+
+  if(unit.hp<=0){
+    unit.hp=0;
+    unit.alive=false;
+    unit.gauge=0;
+    clearReadyState(unit);
+    killed=before>0;
+  }
+
+  if(damage>0 && !options.suppressPopup)showDamage(unit,damage,isBB,options.damageType || "attack");
+  animateHp(unit,before,unit.hp);
+  animateDamageReaction(unit);
+
+  if(unit.alive){
+    checkHpThresholdFormChange(unit);
+  }
+
+  if(killed && !options.suppressBreak){
+    playDefeatBreakEffect(unit);
+  }
+
+  return {
+    before,
+    after:unit.hp,
+    damage,
+    killed
+  };
+}
+
+function healUnit(unit,amount){
+  const before=unit.hp;
+  unit.hp=Math.min(unit.maxHp,unit.hp+amount);
+  playSE("heal");
+  playHealEffect(unit);
+  showHeal(unit,amount);
+  animateHp(unit,before,unit.hp);
+}
+
+function showHeal(unit,amount){
+  const pos=getCrystalPos(unit);
+  const d=document.createElement("div");
+  d.className="damagePop heal";
+  d.textContent="+"+amount;
+  d.style.left=(pos.x+18)+"px";
+  d.style.top=(pos.y-18)+"px";
+  stage.appendChild(d);
+  setTimeout(()=>d.remove(),900);
+}
+
+function isUnitVisualEffectVisible(unit){
+  if(!unit || !unit.alive || gameEnded)return false;
+
+  const el=document.getElementById(getCrystalId(unit));
+  if(!el)return false;
+
+  if(el.classList.contains("nonFocus"))return false;
+  if(el.classList.contains("finalBlowDim"))return false;
+  if(el.classList.contains("dead"))return false;
+
+  const style=getComputedStyle(el);
+  if(style.display==="none" || style.visibility==="hidden")return false;
+  if(Number(style.opacity) <= 0.12)return false;
+
+  const stageRect=stage.getBoundingClientRect();
+  const rect=el.getBoundingClientRect();
+  const margin=18;
+
+  const outOfStage=
+    rect.right < stageRect.left - margin ||
+    rect.left > stageRect.right + margin ||
+    rect.bottom < stageRect.top - margin ||
+    rect.top > stageRect.bottom + margin;
+
+  return !outOfStage;
+}
+
+function shouldQueueUnitVisualEffect(unit){
+  if(!isUnitVisualEffectVisible(unit))return false;
+
+  return finalBlowPlaying || elHasActiveBBCutin();
+}
+
+function elHasActiveBBCutin(){
+  return !!stage.querySelector(".bbCutin");
+}
+
+function queueUnitVisualEffect(unit,type){
+  if(!isUnitVisualEffectVisible(unit))return;
+  queuedUnitVisualEffects.push({unit,type});
+}
+
+function clearQueuedUnitVisualEffects(){
+  queuedUnitVisualEffects=[];
+}
+
+function flushQueuedUnitVisualEffects(){
+  if(gameEnded){
+    clearQueuedUnitVisualEffects();
+    return;
+  }
+
+  const effects=queuedUnitVisualEffects.slice();
+  queuedUnitVisualEffects=[];
+
+  effects.forEach((item,index)=>{
+    setTimeout(()=>{
+      if(!isUnitVisualEffectVisible(item.unit))return;
+      if(item.type==="heal"){
+        playHealEffectNow(item.unit);
+      }else{
+        playStatusEffectNow(item.unit,item.type);
+      }
+    },index*90);
+  });
+}
+
+function playStatusEffect(unit,type){
+  if(!isUnitVisualEffectVisible(unit))return;
+  if(shouldQueueUnitVisualEffect(unit)){
+    queueUnitVisualEffect(unit,type);
+    return;
+  }
+  playStatusEffectNow(unit,type);
+}
+
+function playStatusEffectNow(unit,type){
+  if(!isUnitVisualEffectVisible(unit))return;
+  const pos=getEffectCenter(unit);
+  const effect=document.createElement("div");
+  effect.className="statusEffect "+(type==="debuff"?"debuff":"buff");
+  effect.style.left=pos.x+"px";
+  effect.style.top=pos.y+"px";
+  effect.innerHTML=`
+    <span class="statusSquare s1"></span>
+    <span class="statusSquare s2"></span>
+    <span class="statusSquare s3"></span>
+    <span class="statusSquare s4"></span>
+    <span class="statusSquare s5"></span>
+  `;
+  stage.appendChild(effect);
+  setTimeout(()=>effect.remove(),1050);
+}
+
+function playHealEffect(unit){
+  if(!isUnitVisualEffectVisible(unit))return;
+  if(shouldQueueUnitVisualEffect(unit)){
+    queueUnitVisualEffect(unit,"heal");
+    return;
+  }
+  playHealEffectNow(unit);
+}
+
+function playHealEffectNow(unit){
+  if(!isUnitVisualEffectVisible(unit))return;
+  const pos=getEffectCenter(unit);
+  const effect=document.createElement("div");
+  effect.className="healEffect";
+  effect.style.left=pos.x+"px";
+  effect.style.top=pos.y+"px";
+  effect.innerHTML=`
+    <span class="healSpark h1"></span>
+    <span class="healSpark h2"></span>
+    <span class="healSpark h3"></span>
+    <span class="healSpark h4"></span>
+  `;
+  stage.appendChild(effect);
+  setTimeout(()=>effect.remove(),1050);
+}
+
+function applyHpCost(unit,hpCost){
+  if(!hpCost)return;
+  const cost=Math.floor(unit.maxHp*hpCost.value/100);
+  applyFixedDamage(unit,cost,false);
+}
+
+function resolveBuffTargets(actor,buff){
+  if(!actor||!buff)return [];
+
+  let targets=[];
+
+  if(buff.target==="ally_all"){
+    targets=getAllies(actor);
+  }else if(buff.target==="enemy_all"){
+    targets=getOpponents(actor);
+  }else if(buff.target==="self" || !buff.target){
+    targets=actor.alive?[actor]:[];
+  }else{
+    targets=actor.alive?[actor]:[];
+  }
+
+  return targets.filter(target=>{
+    if(!target || !target.alive)return false;
+    if(buff.target==="ally_all" && target.side!==actor.side)return false;
+    if(buff.target==="enemy_all" && target.side===actor.side)return false;
+    if((buff.target==="self" || !buff.target) && target!==actor)return false;
+    return true;
+  });
+}
+
+function applyBuff(actor,buff){
+  if(!actor||!buff||!buff.type)return;
+
+  const targets=resolveBuffTargets(actor,buff);
+  if(targets.length===0)return;
+
+  playSE("buff");
+
+  targets.forEach(target=>{
+    if(!target || !target.alive)return;
+
+    const isDebuff=!!(buff.type && buff.type.includes("_down"));
+    const existing=target.buffs.find(b=>b.type===buff.type);
+    const nextDuration=buff.duration || 1;
+
+    if(existing){
+      existing.duration=Math.max(existing.duration,nextDuration);
+      existing.stat=buff.stat;
+      existing.justApplied=true;
+    }else{
+      target.buffs.push({
+        type:buff.type,
+        stat:buff.stat,
+        duration:nextDuration,
+        justApplied:true
+      });
+    }
+
+    if(buff.target==="ally_all" && target.side!==actor.side)return;
+    if(buff.target==="enemy_all" && target.side===actor.side)return;
+    if((buff.target==="self" || !buff.target) && target!==actor)return;
+
+    playStatusEffect(target,isDebuff ? "debuff" : "buff");
+  });
+
+  updateBattleMiniIcons();
+}
+
+
+function decreaseBuffTurns(actor){
+  if(!actor || !Array.isArray(actor.buffs))return;
+
+  actor.buffs.forEach(buff=>{
+    if(buff.justApplied){
+      delete buff.justApplied;
+      return;
+    }
+
+    buff.duration-=1;
+  });
+
+  actor.buffs=actor.buffs.filter(buff=>buff.duration>0);
+}
+
+function getEffectiveStat(unit,stat){
+  let value=unit[stat];
+
+  const passive=getCharacterPassive(unit.character,unit.formId);
+
+  if(stat==="atk" && passive && passive.type==="atk_up_by_current_hp"){
+    value+=Math.floor(unit.hp*((passive.value || 0)/100));
+  }
+
+  unit.buffs.forEach(buff=>{
+    if(buff.stat!==stat)return;
+
+    if(buff.type==="atk_up"||buff.type==="def_up")value*=1.5;
+    if(buff.type==="atk_down"||buff.type==="def_down")value*=0.5;
+    if(buff.type==="spd_up")value+=5;
+    if(buff.type==="spd_down")value-=5;
+  });
+
+  if(stat==="atk" && passive && passive.type==="atk_up_by_buff_count"){
+    const buffCount=unit.buffs.filter(buff=>!buff.type.includes("_down")).length;
+    value*=1+(buffCount*((passive.value || 0)/100));
+  }
+
+  return Math.max(1,Math.round(value));
+}
+
+
+function checkHpThresholdFormChange(unit){
+  if(!unit || !unit.alive || unit.formChanging)return;
+
+  const passive=getCharacterPassive(unit.character,unit.formId);
+  if(!passive || passive.type!=="form_change_on_hp_threshold")return;
+
+  const threshold=Number(passive.thresholdPercent || passive.value || 50);
+  if(unit.hp > Math.floor(unit.maxHp*(threshold/100)))return;
+
+  unit.formChanging=true;
+  setTimeout(async ()=>{
+    if(unit && unit.alive && unit.formId!==passive.changeTo){
+      await changeForm(unit,passive.changeTo);
+    }
+    if(unit)unit.formChanging=false;
+  },220);
+}
+
+async function triggerGuardSuccess(unit){
+  if(!unit||!unit.alive)return;
+
+  const passive=getCharacterPassive(unit.character,unit.formId);
+  if(!passive)return;
+
+  if(passive.type==="guard_spd_up"){
+    unit.guardCount+=1;
+    const maxStack=passive.maxValue/passive.value;
+    const stack=Math.min(maxStack,unit.guardCount);
+    const base=getCharacterBaseStats(unit.character,unit.formId).spd;
+    unit.spd=Math.round(base*(1+(passive.value*stack/100)));
+  }
+
+  if(passive.type==="guard_gauge_up"){
+    setUnitGauge(unit,unit.gauge+(passive.value || 0));
+  }
+
+  updateBattleMiniIcons();
+}
+
+function playBeastTransformSE(){
+  if(window.BFK_SOUNDS && BFK_SOUNDS.files && BFK_SOUNDS.files.beast_transform){
+    BFK_SOUNDS.play("beast_transform");
+    return;
+  }
+
+  const audio=new Audio("assets/se/beast_transform.mp3");
+  audio.volume=0.85;
+  audio.play().catch(()=>{});
+}
+
+async function playBeastTransformEffect(unit){
+  const el=document.getElementById(getCrystalId(unit));
+  if(!el)return;
+
+  const pos=getEffectCenter(unit);
+  playBeastTransformSE();
+
+  const aura=document.createElement("div");
+  aura.className="beastTransformAura";
+  aura.style.left=pos.x+"px";
+  aura.style.top=pos.y+"px";
+  stage.appendChild(aura);
+
+  el.classList.remove("beastTransforming","beastTransformDone");
+  void el.offsetWidth;
+  el.classList.add("beastTransforming");
+
+  await wait(920);
+
+  aura.remove();
+  el.classList.remove("beastTransforming");
+}
+
+function applyFormChangeNow(unit,formId){
+  if(!unit.character.hasForms)return;
+
+  const beforeMax=unit.maxHp;
+  unit.formId=formId;
+  const stats=getCharacterBaseStats(unit.character,formId);
+
+  unit.atk=stats.atk;
+  unit.def=stats.def;
+  unit.spd=stats.spd;
+  unit.baseSpd=stats.spd;
+  unit.maxHp=stats.hp;
+  unit.hp=Math.min(unit.hp,unit.maxHp);
+  unit.displayHp=Math.min(unit.displayHp,unit.maxHp);
+  unit.img=getCharacterImage(unit.character,formId);
+
+  if(unit.maxHp!==beforeMax){
+    unit.hp=Math.min(unit.hp,unit.maxHp);
+  }
+
+  unit.formChanging=false;
+  crystalsInitialized=false;
+  renderCrystalsOnce(true);
+  renderStatus(playerStatusEl,playerTeam);
+  renderStatus(enemyStatusEl,enemyTeam);
+
+  if(currentUnit && currentTarget && !gameEnded){
+    setCameraFocus(currentUnit,currentTarget);
+  }else{
+    updateCrystalStates();
+  }
+}
+
+
+async function changeForm(unit,formId){
+  if(!unit.character.hasForms)return;
+
+  const isAmethystBeast=unit.characterId==="amethyst" && unit.formId!=="beast" && formId==="beast";
+
+  if(isAmethystBeast){
+    await playBeastTransformEffect(unit);
+    applyFormChangeNow(unit,formId);
+
+    const el=document.getElementById(getCrystalId(unit));
+    if(el){
+      el.classList.add("beastTransformDone");
+      setTimeout(()=>el.classList.remove("beastTransformDone"),380);
+    }
+    return;
+  }
+
+  applyFormChangeNow(unit,formId);
+}
+
+function applyAfterActionPassive(unit){
+  if(!unit||!unit.alive)return;
+
+  const passive=getCharacterPassive(unit.character,unit.formId);
+  if(!passive)return;
+
+  if(passive.type==="self_damage_after_action"&&passive.valueType==="max_hp_percent"){
+    const damage=Math.floor(unit.maxHp*passive.value/100);
+    applyFixedDamage(unit,damage,false,{damageType:"special"});
+  }
+
+  if(passive.selfDamageAfterAction){
+    applySelfDamageData(unit,passive.selfDamageAfterAction);
+  }
+}
+
+function animateHp(unit,from,to){
+  const start=performance.now();
+  const duration=520;
+
+  function step(now){
+    const p=Math.min(1,(now-start)/duration);
+    unit.displayHp=Math.round(from+(to-from)*p);
+
+    if(unit.hp<=0){
+      unit.displayHp=0;
+    }
+
+    renderStatus(playerStatusEl,playerTeam);
+    renderStatus(enemyStatusEl,enemyTeam);
+
+    if(p<1){
+      requestAnimationFrame(step);
+    }else{
+      if(unit.hp<=0){
+        unit.hp=0;
+        unit.displayHp=0;
+        unit.alive=false;
+        unit.gauge=0;
+    clearReadyState(unit);
+      }
+      renderStatus(playerStatusEl,playerTeam);
+      renderStatus(enemyStatusEl,enemyTeam);
+      updateCrystalStates();
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
+function showDamage(unit,damage,isBB,damageType="attack"){
+  const pos=getCrystalPos(unit);
+  const d=document.createElement("div");
+  const isSpecial=damageType==="special";
+  d.className="damagePop"+(isBB?" bb":"")+(isSpecial?" special":"");
+  d.textContent="-"+damage;
+  d.style.left=(pos.x+(isSpecial?20:0))+"px";
+  d.style.top=(pos.y+(isSpecial?18:0))+"px";
+  stage.appendChild(d);
+  setTimeout(()=>d.remove(),900);
+}
+
+function showGuardEffect(unit){
+  const pos=getCrystalPos(unit);
+  const s=document.createElement("div");
+  s.className="guardShield";
+  s.style.left=(pos.x-4)+"px";
+  s.style.top=(pos.y-26)+"px";
+  stage.appendChild(s);
+  setTimeout(()=>s.remove(),700);
+}
+
+function animateUnitAttack(unit){
+  const el=document.getElementById(getCrystalId(unit));
+  if(!el)return;
+  const cls=unit.side==="player"?"attackMotionPlayer":"attackMotionEnemy";
+  el.classList.remove("attackMotionPlayer","attackMotionEnemy");
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls),460);
+}
+
+function animateDamageReaction(unit){
+  const el=document.getElementById(getCrystalId(unit));
+  if(!el||!unit.alive)return;
+
+  const crystal=el.querySelector(".crystal");
+  if(!crystal)return;
+
+  const cls=unit.side==="player"?"damageShakePlayer":"damageShakeEnemy";
+  crystal.classList.remove("damageShakePlayer","damageShakeEnemy");
+  void crystal.offsetWidth;
+  crystal.classList.add(cls);
+  setTimeout(()=>crystal.classList.remove(cls),460);
+}
+
+function setCameraFocus(attacker,target){
+  stage.classList.remove("cameraPlayer","cameraEnemy");
+  stage.classList.add(attacker.side==="player"?"cameraPlayer":"cameraEnemy");
+
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(!el)return;
+
+    el.classList.remove("focusAttacker","defenderBack0","defenderBack1","defenderBack2","defenderTarget","nonFocus","finalBlowFocus","finalBlowDim");
+
+    if(u===attacker){
+      el.classList.add("focusAttacker");
+      return;
+    }
+
+    if(u.side!==attacker.side){
+      el.classList.add("defenderBack"+u.index);
+      if(u===target)el.classList.add("defenderTarget");
+      return;
+    }
+
+    el.classList.add("nonFocus");
+  });
+
+  updateCrystalStates();
+}
+
+function showBBCutin(attacker,bb,callback){
+  const cut=document.createElement("div");
+  cut.className="bbCutin";
+  cut.innerHTML=`
+    <div class="bbPortrait"><img src="${attacker.img}"></div>
+    <div class="bbBanner">
+      <div class="bbTextWrap">
+        <div class="bbTitle">BRAVE BURST</div>
+        <div class="bbSkill">${bb?bb.name:attacker.name+"の必殺技"}</div>
+      </div>
+    </div>
+  `;
+  stage.appendChild(cut);
+
+  setTimeout(()=>{
+    cut.remove();
+    callback();
+  },900);
+}
+
+function getCrystalId(unit){
+  return "crystal-"+unit.side+"-"+unit.index;
+}
+
+function getCrystalPos(u){
+  const el=document.getElementById(getCrystalId(u));
+  if(el){
+    const stageRect=stage.getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    return{x:rect.left-stageRect.left+34,y:rect.top-stageRect.top+34};
+  }
+
+  return{x:200,y:180};
+}
+
+function getEffectCenter(u){
+  const el=document.getElementById(getCrystalId(u));
+  if(el){
+    const stageRect=stage.getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    return{
+      x:rect.left-stageRect.left+(rect.width/2),
+      y:rect.top-stageRect.top+44
+    };
+  }
+
+  return{x:200,y:180};
+}
+
+function updateConsecutive(side,hand){
+  const s=bbState[side];
+
+  if(s.hand===hand){
+    s.count++;
+  }else{
+    s.hand=hand;
+    s.count=1;
+  }
+
+  if(s.count>=3)s.ready=true;
+  updateBBUI();
+}
+
+function resetBB(side){
+  bbState[side]={hand:null,count:0,ready:false};
+  updateBBUI();
+}
+
+function updateBBUI(){
+  renderBB(playerBB,bbState.player);
+  renderBB(enemyBB,bbState.enemy);
+}
+
+function renderBB(el,state){
+  el.innerHTML="";
+  const cls=state.hand==="rock"?"onRock":state.hand==="scissors"?"onScissors":state.hand==="paper"?"onPaper":"";
+
+  for(let i=0;i<3;i++){
+    const c=document.createElement("div");
+    c.className="bbCrystal";
+    if(i<state.count&&cls)c.classList.add(cls);
+    c.innerHTML='<div class="bbCrystalInner"></div>';
+    el.appendChild(c);
+  }
+
+  const text=document.createElement("div");
+  text.className="bbText";
+  if(state.ready)text.classList.add("show");
+  text.textContent="READY";
+  el.appendChild(text);
+}
+
+async function playFinalBlowEffect(target){
+  if(!target)return;
+  finalBlowPlaying=true;
+
+  const targetEl=document.getElementById(getCrystalId(target));
+  if(!targetEl)return;
+
+  const shock=document.createElement("div");
+  shock.className="finalBlowShock";
+  stage.appendChild(shock);
+
+  const lines=document.createElement("div");
+  lines.className="finalBlowLines";
+  stage.appendChild(lines);
+
+  const freeze=document.createElement("div");
+  freeze.className="finalBlowFreeze";
+  stage.appendChild(freeze);
+
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(!el)return;
+    el.classList.remove("focusAttacker","defenderBack0","defenderBack1","defenderBack2","defenderTarget","nonFocus","finalBlowFocus","finalBlowDim");
+    if(u===target){
+      el.classList.add("finalBlowFocus");
+    }else{
+      el.classList.add("finalBlowDim");
+    }
+  });
+
+  await wait(2650);
+
+  shock.remove();
+  lines.remove();
+  freeze.remove();
+
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(el)el.classList.remove("finalBlowFocus","finalBlowDim");
+  });
+
+  finalBlowPlaying=false;
+}
+
+
+async function showBattleResult(type){
+  if(gameEnded)return;
+  clearQueuedUnitVisualEffects();
+  gameEnded=true;
+  gameStarted=false;
+  waitingInput=false;
+  animating=false;
+  buttons.classList.add("disabled");
+
+  stage.classList.remove("cameraPlayer","cameraEnemy");
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(el){
+      el.classList.remove("focusAttacker","defenderBack0","defenderBack1","defenderBack2","defenderTarget","nonFocus","finalBlowFocus","finalBlowDim");
+    }
+  });
+  updateCrystalStates();
+
+  await wait(260);
+
+  const isVictory=type==="victory";
+
+  if(isVictory && difficulty==="hard" && typeof markDifficultyCleared === "function"){
+    markDifficultyCleared("hard");
+  }
+
+  playSE(isVictory?"victory":"defeat");
+  turnInfo.textContent=isVictory?"勝利":"敗北";
+
+  resultOverlay.className="resultOverlay show " + (isVictory?"victory":"defeat");
+  resultTitle.textContent=isVictory?"VICTORY":"DEFEAT";
+
+  const goBack=()=>{
+    location.href="difficulty.html";
+  };
+
+  resultOverlay.onclick=goBack;
+  document.addEventListener("keydown",goBack,{once:true});
+}
+
+function getBattleResultType(){
+  if(!playerTeam.some(u=>u.alive))return "defeat";
+  if(!enemyTeam.some(u=>u.alive))return "victory";
+  return null;
+}
+
+async function finishAction(attacker,bonusTurn){
+  if(bonusTurn){
+    actionGaugeTick++;
+    setUnitGauge(attacker,100);
+  }else{
+    setUnitGauge(attacker,0);
+  }
+
+  getAllUnits().forEach(u=>{
+    if(u.hp<=0){
+      u.hp=0;
+      u.displayHp=0;
+      u.alive=false;
+      u.gauge=0;
+      clearReadyState(u);
+    }
+  });
+
+  if(bonusTurn){
+    extraTurnUnit=attacker;
+    turnInfo.textContent=attacker.name+"が追加ターンを獲得";
+  }
+
+  renderStatus(playerStatusEl,playerTeam);
+  renderStatus(enemyStatusEl,enemyTeam);
+  updateCrystalStates();
+  renderButtons();
+
+  const resultType=getBattleResultType();
+  if(resultType){
+    clearQueuedUnitVisualEffects();
+    await showBattleResult(resultType);
+    return;
+  }
+
+  updateCrystalStates();
+  flushQueuedUnitVisualEffects();
+
+  setTimeout(advanceGaugeTurn,520);
+}
+
+function clearBattleCamera(){
+  stage.classList.remove("cameraPlayer","cameraEnemy");
+
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(!el)return;
+    el.classList.remove("focusAttacker","defenderBack0","defenderBack1","defenderBack2","defenderTarget","nonFocus","finalBlowFocus","finalBlowDim");
+  });
+}
+
+function selectTargetByLowestGauge(team){
+  const alive=team.filter(u=>u.alive);
+  return alive.sort((a,b)=>a.gauge-b.gauge)[0];
+}
+
+function checkGameEnd(){
+  if(gameEnded)return true;
+
+  const resultType=getBattleResultType();
+  if(gameStarted&&resultType){
+    showBattleResult(resultType);
+    return true;
+  }
+
+  return false;
+}
+
+function render(){
+  renderStatus(playerStatusEl,playerTeam);
+  renderStatus(enemyStatusEl,enemyTeam);
+  renderCrystalsOnce(false);
+  updateCrystalStates();
+  updateBBUI();
+}
+
+function fitStatusNames(root){
+  const nameEls=root.querySelectorAll(".nameText");
+
+  nameEls.forEach(el=>{
+    el.style.fontSize="12px";
+    el.style.letterSpacing="0px";
+    el.style.transform="scaleX(1)";
+
+    let size=12;
+
+    while(el.scrollWidth > el.clientWidth && size > 8){
+      size-=0.5;
+      el.style.fontSize=size+"px";
+    }
+
+    if(el.scrollWidth > el.clientWidth){
+      el.style.letterSpacing="-0.3px";
+    }
+
+    if(el.scrollWidth > el.clientWidth){
+      el.style.transform="scaleX(0.92)";
+    }
+
+    if(el.scrollWidth > el.clientWidth){
+      el.style.transform="scaleX(0.86)";
+    }
+  });
+}
+
+function renderStatus(el,team){
+  el.innerHTML="";
+
+  team.forEach(u=>{
+    const hpRate=Math.max(0,Math.floor(u.displayHp/u.maxHp*100));
+    const gRate=Math.max(0,Math.floor(Math.min(100,u.gauge)));
+    const danger=u.displayHp<=Math.floor(u.maxHp*.2);
+    const div=document.createElement("div");
+
+    div.className="card";
+    if(currentUnit===u)div.classList.add("attackCard");
+    if(currentTarget===u)div.classList.add("guardCard");
+    if(!u.alive)div.classList.add("dead");
+
+    div.innerHTML=`
+      <div class="panel"></div>
+      <div class="roleTab">${currentUnit===u?"ATTACK":currentTarget===u?"GUARD":""}</div>
+      <div class="face"><div class="faceInner"><img src="${u.img}"></div></div>
+      <div class="attr" style="background:${getAttrColor(u.character.attribute)}"></div>
+      <div class="statusMarks">${getStatusMarksHtml(u)}</div>
+      <div class="nameText">${u.name}</div>
+      <div class="hpPlate">${u.displayHp}</div>
+      <div class="barBlock">
+        <div class="barFrame hp">
+          <div class="barFill hpFill ${danger?"danger":""}" style="width:${hpRate}%"></div>
+        </div>
+        <div class="barFrame gauge">
+          <div class="barFill gaugeFill" style="width:${gRate}%"></div>
+        </div>
+      </div>
+    `;
+
+    el.appendChild(div);
+  });
+
+  fitStatusNames(el);
+}
+
+function renderCrystalsOnce(force){
+  if(crystalsInitialized&&!force)return;
+
+  crystalsEl.innerHTML="";
+
+  getAllUnits().forEach(u=>{
+    const div=document.createElement("div");
+    div.id=getCrystalId(u);
+    div.className="sprite "+(u.side==="player"?"p":"e")+u.index;
+    div.innerHTML=`
+      <div class="shadow"></div>
+      <div class="ring"></div>
+      <div class="floatBody">
+        <div class="crystal">
+          <div class="crystalInner"><img src="${u.img}"></div>
+        </div>
+      </div>
+      ${getBattleMiniIconsHtml(u)}
+    `;
+
+    div.addEventListener("pointerdown",()=>{
+      if(!currentUnit || u!==currentUnit)return;
+
+      startLongPress(()=>{
+        const passive=getCharacterPassive(u.character,u.formId);
+        if(passive){
+          showDetail(passive.name,passive.description||"説明未設定");
+        }
+      });
+    });
+    div.addEventListener("pointerup",clearLongPress);
+    div.addEventListener("pointerleave",clearLongPress);
+    div.addEventListener("pointercancel",clearLongPress);
+
+    crystalsEl.appendChild(div);
+  });
+
+  crystalsInitialized=true;
+}
+
+
+function updateBattleMiniIcons(){
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(!el)return;
+    const old=el.querySelector(".battleMiniIcons");
+    if(old)old.remove();
+    const html=getBattleMiniIconsHtml(u);
+    if(html){
+      el.insertAdjacentHTML("beforeend",html);
+    }
+  });
+}
+
+function updateCrystalStates(){
+  getAllUnits().forEach(u=>{
+    const el=document.getElementById(getCrystalId(u));
+    if(!el)return;
+
+    el.classList.remove("targetGlow","ready","dead");
+
+    if(currentTarget===u)el.classList.add("targetGlow");
+    if(u.gauge>=100)el.classList.add("ready");
+    if(!u.alive)el.classList.add("dead");
+
+    const ring=el.querySelector(".ring");
+    if(ring){
+      const deg=Math.floor((Math.min(100,u.gauge)/100)*360);
+      ring.style.setProperty("--gaugeDeg",deg+"deg");
+    }
+  });
+
+  updateBattleMiniIcons();
+}
+
+renderButtons();
+startGame();
+</script>
+</body>
+</html>

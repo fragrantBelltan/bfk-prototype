@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パーティ編成</title>
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#020617;
+  color:#fff;
+}
+
+.page{
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.65)),
+    url("assets/ui/background_2.jpg");
+  background-size:cover;
+  background-position:center;
+}
+
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 10%,rgba(125,211,252,.14),transparent 30%),
+    linear-gradient(180deg,rgba(2,6,23,.22),rgba(2,6,23,.9));
+  pointer-events:none;
+}
+
+.content{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  padding:10px 14px 24px;
+}
+
+.header{
+  height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.backBtn{
+  border:none;
+  color:#e0faff;
+  font-weight:bold;
+  font-size:14px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  border:1px solid rgba(125,211,252,.65);
+  box-shadow:0 0 10px rgba(34,223,255,.2), inset 0 0 8px rgba(255,255,255,.08);
+}
+
+.title{
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:#fff;
+  text-shadow:2px 2px 0 #000, 0 0 10px rgba(34,223,255,.3);
+}
+
+.headerSpacer{
+  width:66px;
+}
+
+
+.commonHeader{
+  height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:relative;
+  margin:0 -14px 14px;
+  padding:6px 10px 6px 6px;
+  background:linear-gradient(180deg,rgba(2,8,20,.96),rgba(3,15,30,.90));
+  border-bottom:1px solid rgba(125,211,252,.22);
+  box-shadow:0 4px 12px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.04);
+}
+.logoMiniBtn{
+  width:118px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  background:none;
+  border:none;
+  padding:0;
+  cursor:pointer;
+}
+.logoMini{
+  width:118px;
+  height:48px;
+  object-fit:contain;
+  object-position:left center;
+}
+.playerBtn{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  padding:3px;
+  border:1px solid rgba(125,211,252,.76);
+  background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.28),transparent 28%),linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 12px rgba(34,223,255,.28), inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+  position:relative;
+}
+.playerBtn::after{
+  content:"";
+  position:absolute;
+  right:1px;
+  bottom:1px;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#22c55e;
+  border:2px solid #06111f;
+  box-shadow:0 0 6px rgba(34,197,94,.8);
+}
+.playerIcon{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.2);
+}
+.navMenu{
+  position:absolute;
+  top:58px;
+  right:10px;
+  width:210px;
+  z-index:50;
+  display:none;
+  padding:10px;
+  border:1px solid rgba(125,211,252,.46);
+  background:radial-gradient(circle at 50% 0%,rgba(125,211,252,.16),transparent 42%),linear-gradient(180deg,rgba(15,23,42,.98),rgba(2,6,23,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 0 12px rgba(255,255,255,.04);
+  clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);
+}
+.navMenu.show{display:block}
+.navHeader{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 6px 9px;
+  margin-bottom:6px;
+  border-bottom:1px solid rgba(125,211,252,.22);
+}
+.navHeaderIcon{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid rgba(125,211,252,.55);
+  object-fit:cover;
+}
+.navHeaderText{min-width:0}
+.navPlayerName{font-size:13px;font-weight:900;color:#f0fdff;text-shadow:1px 1px 0 #000}
+.navPlayerSub{font-size:10px;color:#93c5fd;margin-top:2px}
+.navItem{
+  width:100%;
+  height:36px;
+  margin:5px 0;
+  border:none;
+  color:#e0faff;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.8px;
+  text-align:left;
+  padding:0 12px;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,0) 28%),linear-gradient(180deg,#12385f,#071a31);
+  border:1px solid rgba(125,211,252,.38);
+  box-shadow:inset 0 0 8px rgba(255,255,255,.05);
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);
+  cursor:pointer;
+  text-shadow:1px 1px 0 #000;
+}
+.navItem.disabled{opacity:.52;filter:grayscale(.25)}
+
+.infoBox{
+  margin-bottom:14px;
+  padding:10px 12px;
+  border:1px solid rgba(125,211,252,.45);
+  background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(2,6,23,.92));
+  color:#cbd5e1;
+  font-size:12px;
+  line-height:1.6;
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+}
+
+.slotList{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.partySlot{
+  position:relative;
+  width:100%;
+  border:none;
+  padding:0;
+  background:none;
+  text-align:left;
+  cursor:pointer;
+}
+
+.slotCard{
+  min-height:92px;
+  padding:12px 14px;
+  border:1px solid rgba(125,211,252,.52);
+  background:
+    radial-gradient(circle at 20% 20%,rgba(125,211,252,.14),transparent 28%),
+    linear-gradient(135deg,rgba(15,23,42,.94),rgba(3,7,18,.94));
+  box-shadow:inset 0 0 18px rgba(255,255,255,.04), 0 0 12px rgba(0,0,0,.35);
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+  display:grid;
+  grid-template-columns:76px 1fr;
+  gap:12px;
+  align-items:center;
+}
+
+.slotCard.empty{
+  grid-template-columns:1fr;
+  place-items:center;
+  min-height:96px;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(148,163,184,.08),transparent 28%),
+    linear-gradient(135deg,rgba(15,23,42,.76),rgba(2,6,23,.92));
+  border-color:rgba(148,163,184,.32);
+}
+
+.emptyInner{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:70px;
+}
+
+.plusMark{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  font-weight:900;
+  color:#dbeafe;
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg,rgba(51,65,85,.7),rgba(15,23,42,.9));
+  box-shadow:inset 0 0 8px rgba(255,255,255,.06);
+}
+
+.emptyText{
+  font-size:13px;
+  font-weight:bold;
+  color:#94a3b8;
+  letter-spacing:.5px;
+}
+
+.slotPortraitFrame{
+  width:68px;
+  height:68px;
+  border-radius:50%;
+  padding:4px;
+  background:linear-gradient(180deg,#d7dee7,#737b88 55%,#39414b);
+  box-shadow:0 0 12px rgba(34,223,255,.18), inset 0 0 6px rgba(255,255,255,.22);
+}
+
+.slotPortrait{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  overflow:hidden;
+  background:#020617;
+}
+
+.slotPortrait img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  transform:scale(1.08);
+}
+
+.slotMain{
+  min-width:0;
+  padding-right:52px;
+}
+
+.slotTop{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:7px;
+  flex-wrap:wrap;
+}
+
+.slotIndex{
+  font-size:11px;
+  font-weight:bold;
+  color:#bfdbfe;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(15,23,42,.7);
+  border:1px solid rgba(255,255,255,.12);
+}
+
+.attrBadge{
+  font-size:11px;
+  font-weight:bold;
+  color:#fff;
+  padding:3px 8px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.24);
+  text-shadow:1px 1px 0 #000,0 0 6px rgba(0,0,0,.7);
+}
+
+.attr-fire{background:linear-gradient(180deg,#fb923c,#7f1d1d)}
+.attr-tree{background:linear-gradient(180deg,#86efac,#14532d)}
+.attr-thunder{background:linear-gradient(180deg,#fde047,#854d0e)}
+.attr-water{background:linear-gradient(180deg,#7dd3fc,#1e3a8a)}
+.attr-light{background:linear-gradient(180deg,#ffffff,#facc15);color:#111827;text-shadow:none}
+.attr-dark{background:linear-gradient(180deg,#64748b,#020617)}
+
+.name{
+  font-size:25px;
+  font-weight:900;
+  line-height:1;
+  color:#fff;
+  text-shadow:
+    2px 2px 0 #000,
+    0 0 8px rgba(34,223,255,.25);
+  margin-bottom:0;
+}
+
+.removeBtn{
+  position:absolute;
+  right:10px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:5;
+  border:none;
+  color:#fecaca;
+  font-size:12px;
+  font-weight:bold;
+  padding:6px 10px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#4c0519,#1f0710);
+  border:1px solid rgba(248,113,113,.45);
+  box-shadow:0 0 8px rgba(248,113,113,.16);
+}
+
+.footerNote{
+  margin-top:16px;
+  padding:10px 12px;
+  font-size:12px;
+  line-height:1.6;
+  color:#cbd5e1;
+  border:1px solid rgba(125,211,252,.35);
+  background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(2,6,23,.92));
+  clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);
+}
+
+.pageBackBtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  margin:10px 0 8px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(125,211,252,.58);
+  color:#e0faff;
+  font-size:13px;
+  font-weight:900;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 10px rgba(34,223,255,.18), inset 0 0 8px rgba(255,255,255,.08);
+  cursor:pointer;
+}
+.pageBackBtn:active{
+  transform:scale(.96);
+  filter:brightness(1.16);
+}
+
+.helpBtn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid rgba(125,211,252,.72);
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.32),transparent 30%),
+    linear-gradient(180deg,#12385f,#071a31);
+  color:#e0faff;
+  font-size:22px;
+  font-weight:900;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 12px rgba(34,223,255,.28),inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+  text-shadow:0 0 8px rgba(34,223,255,.72);
+}
+.helpBtn:active{transform:scale(.94);filter:brightness(1.18)}
+.headerRightGroup{display:flex;align-items:center;gap:8px}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="content">
+
+    <header class="commonHeader">
+      <button class="logoMiniBtn" onclick="goWithSE('index.html')">
+        <img class="logoMini" src="assets/ui/logo_main.png" alt="Brave Frontier Kingdom">
+      </button>
+
+      <div class="headerRightGroup">
+        <button class="helpBtn" type="button" onclick="goWithSE('help.html')">?</button>
+        <button class="playerBtn" id="playerBtn">
+          <img class="playerIcon" src="assets/character_icon/icon_onyx.png" alt="Player">
+        </button>
+      </div>
+
+      <nav class="navMenu" id="navMenu">
+        <div class="navHeader">
+          <img class="navHeaderIcon" src="assets/character_icon/icon_onyx.png" alt="">
+          <div class="navHeaderText">
+            <div class="navPlayerName">PLAYER</div>
+            <div class="navPlayerSub">Onyx Icon</div>
+          </div>
+        </div>
+
+        <button class="navItem" onclick="goWithSE('index.html')">PROFILE</button>
+        <button class="navItem" onclick="goWithSE('difficulty.html')">BATTLE</button>
+        <button class="navItem" onclick="goWithSE('party.html')">PARTY</button>
+        <button class="navItem" onclick="goWithSE('character_list.html')">CODEX</button>
+        <button class="navItem disabled" onclick="playMenuSE('menu_cancel'); alert('LINKは後で実装します')">LINK</button>
+        <button class="navItem disabled" onclick="playMenuSE('menu_cancel'); alert('ACHIEVEMENTSは後で実装します')">ACHIEVEMENTS</button>
+      </nav>
+    </header>
+
+    <button class="pageBackBtn" type="button" onclick="goWithSE('index.html')">戻る</button>
+
+    <div class="infoBox">
+      編成枠を押すとユニット一覧へ移動します。<br>
+      編成済みの枠は「外す」で解除できます。
+    </div>
+
+    <div class="slotList" id="slotList"></div>
+
+    <div class="footerNote">
+      ※ 未解放キャラは編成用一覧には表示されません。<br>
+      ※ 同じ系統キャラは同時編成できません。
+    </div>
+  </div>
+</div>
+
+<script src="js/game_sounds.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/party_state.js"></script>
+<script>
+
+function playMenuSE(key="menu_select"){
+  if(window.BFK_SOUNDS){
+    BFK_SOUNDS.play(key);
+  }
+}
+
+function goWithSE(url,key="menu_select"){
+  playMenuSE(key);
+  setTimeout(()=>{ location.href=url; },110);
+}
+
+function setupHeaderMenu(){
+  const playerBtn=document.getElementById("playerBtn");
+  const navMenu=document.getElementById("navMenu");
+  if(!playerBtn||!navMenu)return;
+
+  playerBtn.addEventListener("click",e=>{
+    e.stopPropagation();
+    const willOpen=!navMenu.classList.contains("show");
+    playMenuSE(willOpen?"menu_open":"menu_close");
+    navMenu.classList.toggle("show");
+  });
+
+  document.addEventListener("click",e=>{
+    if(!navMenu.contains(e.target)&&e.target!==playerBtn){
+      if(navMenu.classList.contains("show"))playMenuSE("menu_close");
+      navMenu.classList.remove("show");
+    }
+  });
+}
+
+setupHeaderMenu();
+
+const slotList = document.getElementById("slotList");
+
+function renderParty() {
+  const party = loadParty();
+  slotList.innerHTML = "";
+
+  party.forEach((characterId, index) => {
+    const button = document.createElement("button");
+    button.className = "partySlot";
+    button.type = "button";
+    button.addEventListener("click", () => {
+      goWithSE(`unit_select.html?slot=${index}`);
+    });
+
+    if (!characterId) {
+      button.innerHTML = `
+        <div class="slotCard empty">
+          <div class="emptyInner">
+            <div class="plusMark">+</div>
+            <div class="emptyText">ユニットを編成</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const character = getCharacter(characterId);
+      const imagePath = getCharacterImage(character);
+      button.innerHTML = `
+        <div class="slotCard">
+          <button class="removeBtn" type="button" data-slot="${index}">外す</button>
+          <div class="slotPortraitFrame">
+            <div class="slotPortrait">
+              <img src="${imagePath}" alt="${character.name}">
+            </div>
+          </div>
+          <div class="slotMain">
+            <div class="slotTop">
+              <div class="slotIndex">SLOT ${index + 1}</div>
+              <div class="attrBadge attr-${character.attribute}">${character.attributeName}</div>
+            </div>
+            <div class="name">${character.name}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    slotList.appendChild(button);
+  });
+
+  document.querySelectorAll(".removeBtn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const slotIndex = Number(btn.dataset.slot);
+      playMenuSE("menu_cancel");
+      removePartyMember(slotIndex);
+      renderParty();
+    });
+  });
+}
+
+renderParty();
+</script>
+</body>
+</html>

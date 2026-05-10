@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>難易度選択</title>
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#020617;
+  color:#fff;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+img{
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+
+.page{
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.82)),
+    url("assets/ui/background_3.jpg");
+  background-size:cover;
+  background-position:center;
+}
+
+.page::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 18%,rgba(125,211,252,.08),transparent 34%),
+    linear-gradient(180deg,rgba(2,6,23,.02),rgba(2,6,23,.88));
+  pointer-events:none;
+}
+
+.content{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  padding:0 14px 20px;
+}
+
+.commonHeader{
+  height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:0 -14px;
+  padding:6px 10px 6px 6px;
+  background:linear-gradient(180deg,rgba(2,8,20,.96),rgba(3,15,30,.90));
+  border-bottom:1px solid rgba(125,211,252,.22);
+  box-shadow:0 4px 12px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.04);
+}
+
+.logoMiniBtn{
+  width:118px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  background:none;
+  border:none;
+  padding:0;
+  cursor:pointer;
+}
+
+.logoMini{
+  width:118px;
+  height:48px;
+  object-fit:contain;
+  object-position:left center;
+}
+
+.playerBtn{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  padding:3px;
+  border:1px solid rgba(125,211,252,.76);
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.28),transparent 28%),
+    linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 12px rgba(34,223,255,.28), inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+}
+
+.playerIcon{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.2);
+}
+
+.titleArea{
+  margin-top:24px;
+  text-align:center;
+}
+
+.title{
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:2px;
+  color:#f8fafc;
+  text-shadow:2px 2px 0 #000,0 0 12px rgba(34,223,255,.32);
+}
+
+.subTitle{
+  margin-top:6px;
+  font-size:12px;
+  color:#bae6fd;
+  line-height:1.6;
+}
+
+.difficultyList{
+  margin-top:28px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.diffBtn{
+  position:relative;
+  width:100%;
+  min-height:92px;
+  border:none;
+  color:#fff;
+  text-align:left;
+  padding:16px 18px;
+  cursor:pointer;
+  background:
+    radial-gradient(circle at 18% 24%,rgba(125,211,252,.13),transparent 36%),
+    linear-gradient(135deg,rgba(15,23,42,.96),rgba(2,6,23,.98));
+  border:1px solid rgba(125,211,252,.46);
+  box-shadow:
+    inset 0 0 18px rgba(255,255,255,.05),
+    0 8px 18px rgba(0,0,0,.36);
+  border-radius:18px;
+  overflow:hidden;
+  transition:transform .08s ease, filter .12s ease, opacity .15s ease;
+}
+
+.diffBtn::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.16) 55%,rgba(0,0,0,.28)),
+    linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.10));
+}
+
+.diffBtn:active{
+  transform:scale(.97);
+  filter:brightness(1.25);
+}
+
+.diffBtn.easy{
+  border-color:rgba(74,222,128,.52);
+}
+
+.diffBtn.normal{
+  border-color:rgba(125,211,252,.54);
+}
+
+.diffBtn.hard{
+  border-color:rgba(248,113,113,.58);
+}
+
+.diffBtn.hard2{
+  border-color:rgba(196,181,253,.72);
+}
+
+.diffBanner{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:0;
+  border-radius:inherit;
+}
+
+.diffText{
+  position:relative;
+  z-index:2;
+  text-shadow:2px 2px 0 #000,0 0 10px rgba(0,0,0,.75);
+}
+
+.diffName{
+  font-size:26px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:2px 2px 0 #000;
+}
+
+.diffLabel{
+  margin-top:4px;
+  font-size:12px;
+  font-weight:bold;
+  color:#cbd5e1;
+  line-height:1.5;
+}
+
+
+.fadeOverlay{
+  position:fixed;
+  inset:0;
+  background:#000;
+  opacity:0;
+  pointer-events:none;
+  z-index:999;
+  transition:opacity .55s ease;
+}
+
+.fadeOverlay.show{
+  opacity:1;
+}
+
+.pageBackBtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  margin:10px 0 8px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(125,211,252,.58);
+  color:#e0faff;
+  font-size:13px;
+  font-weight:900;
+  background:linear-gradient(180deg,#12385f,#071a31);
+  box-shadow:0 0 10px rgba(34,223,255,.18), inset 0 0 8px rgba(255,255,255,.08);
+  cursor:pointer;
+}
+.pageBackBtn:active{
+  transform:scale(.96);
+  filter:brightness(1.16);
+}
+
+.helpBtn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid rgba(125,211,252,.72);
+  background:
+    radial-gradient(circle at 35% 25%,rgba(255,255,255,.32),transparent 30%),
+    linear-gradient(180deg,#12385f,#071a31);
+  color:#e0faff;
+  font-size:22px;
+  font-weight:900;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 12px rgba(34,223,255,.28),inset 0 0 8px rgba(255,255,255,.12);
+  cursor:pointer;
+  text-shadow:0 0 8px rgba(34,223,255,.72);
+}
+.helpBtn:active{transform:scale(.94);filter:brightness(1.18)}
+.headerRightGroup{display:flex;align-items:center;gap:8px}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="content">
+
+    <header class="commonHeader">
+      <button class="logoMiniBtn" onclick="goHome()">
+        <img class="logoMini" src="assets/ui/logo_main.png" alt="Brave Frontier Kingdom">
+      </button>
+
+      <div class="headerRightGroup">
+        <button class="helpBtn" type="button" onclick="goRules()">?</button>
+        <button class="playerBtn" onclick="goHome()">
+          <img class="playerIcon" src="assets/character_icon/icon_onyx.png" alt="Player">
+        </button>
+      </div>
+    </header>
+
+    <button class="pageBackBtn" type="button" onclick="goHome()">戻る</button>
+
+    <div class="titleArea">
+      <div class="title">BATTLE</div>
+      <div class="subTitle">挑戦する難易度を選択してください。</div>
+    </div>
+
+    <div class="difficultyList">
+      <button class="diffBtn easy" onclick="goBattle('easy')">
+        <img class="diffBanner" src="assets/ui/difficulty_easy.png" alt="初級">
+        <div class="diffText">
+          <div class="diffName">初級</div>
+        </div>
+      </button>
+
+      <button class="diffBtn normal" onclick="goBattle('normal')">
+        <img class="diffBanner" src="assets/ui/difficulty_normal.png" alt="中級">
+        <div class="diffText">
+          <div class="diffName">中級</div>
+        </div>
+      </button>
+
+      <button class="diffBtn hard" onclick="goBattle('hard')">
+        <img class="diffBanner" src="assets/ui/difficulty_hard.png" alt="上級">
+        <div class="diffText">
+          <div class="diffName">上級</div>
+        </div>
+      </button>
+
+      <button class="diffBtn hard2" onclick="goBattle('hard2')">
+        <img class="diffBanner" src="assets/ui/difficulty_hard_2.png" alt="上級2">
+        <div class="diffText">
+          <div class="diffName">上級２</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="fadeOverlay" class="fadeOverlay"></div>
+
+<script src="js/game_sounds.js"></script>
+<script>
+let transitioning = false;
+
+function startFade(){
+  const overlay = document.getElementById("fadeOverlay");
+  overlay.classList.add("show");
+}
+
+function goHome(){
+  if(transitioning)return;
+  transitioning = true;
+
+  startFade();
+
+  const audio = new Audio("assets/se/menu_cancel.mp3");
+  audio.volume = 0.75;
+  audio.play().catch(() => {});
+
+  setTimeout(() => {
+    location.href = "index.html";
+  }, 320);
+}
+
+function goBattle(difficulty){
+  if(transitioning)return;
+  transitioning = true;
+
+  startFade();
+
+  const audio = new Audio("assets/se/battle_start.mp3");
+  audio.volume = 0.9;
+
+  let moved = false;
+
+  const move = () => {
+    if(moved)return;
+    moved = true;
+    location.href = "battle.html?difficulty=" + difficulty;
+  };
+
+  audio.addEventListener("ended", () => {
+    setTimeout(move, 60);
+  }, { once:true });
+
+  audio.play().catch(() => {
+    setTimeout(move, 420);
+  });
+
+  setTimeout(move, 2200);
+}
+
+function goRules(){
+  if(window.BFK_SOUNDS){BFK_SOUNDS.play("menu_select");}
+  setTimeout(()=>{ location.href="battle_rules.html"; },120);
+}
+</script>
+</body>
+</html>
