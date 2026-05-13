@@ -602,6 +602,28 @@ img{
   justify-content:center;
 }
 
+.legalLinks{
+  margin-top:8px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  font-size:11px;
+  color:#94a3b8;
+}
+.legalLinks a{
+  color:#bae6fd;
+  text-decoration:none;
+  border-bottom:1px solid rgba(186,230,253,.36);
+  padding-bottom:1px;
+}
+.legalLinks a:active{
+  color:#fff;
+}
+.legalDivider{
+  color:#475569;
+}
+
 @media (max-height:720px){
   .partyShowcase{height:325px}
   .depthField{top:32px;height:220px}
@@ -705,10 +727,15 @@ img{
       </div>
       <div class="banner supportBanner">
         <div class="bannerTitle">クリエイター支援</div>
-        <div class="supportText">製作者への応援はこちらからできます。</div>
+        <div class="supportText">開発継続の応援はこちらからできます。</div>
         <div class="supportWidgetWrap">
           <a data-ofuse-widget-button href="https://ofuse.me/o?uid=177657" data-ofuse-id="177657" data-ofuse-color="blue-invert" data-ofuse-text="投げ銭機能はこちら" data-ofuse-style="rectangle">投げ銭機能はこちら</a>
         </div>
+      </div>
+      <div class="legalLinks">
+        <a href="terms.html">利用規約</a>
+        <span class="legalDivider">/</span>
+        <a href="privacy.html">プライバシーポリシー</a>
       </div>
     </div>
   </div>
